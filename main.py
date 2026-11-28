@@ -54,7 +54,7 @@ def main():
     try:
         results = {"document": processor.get_document_info(), "pages": []}
         
-        test_pages = [6, 7, 9, 10]
+        test_pages = list(range(processor.doc.page_count))
         
         os.makedirs("output", exist_ok=True)
         
