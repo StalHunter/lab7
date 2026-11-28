@@ -22,7 +22,7 @@
             541.44,
             114.33
           ],
-          "text": "Список  Список  (тип данных  list ) – набор объектов с упорядоченными индексами. В качестве  элементов списка можно брать объекты любой природы: числа, строки, другие списки, и т. д.  Можно обращаться к целому списку или к его элементам, можно сделать срез списка и  объединять списки:",
+          "text": "Список Список  (тип данных  list ) – набор объектов с упорядоченными индексами. В качестве элементов списка можно брать объекты любой природы: числа, строки, другие списки, и т. д. Можно обращаться к целому списку или к его элементам, можно сделать срез списка и объединять списки:",
           "fonts": [
             {
               "name": "Calibri-Light",
@@ -95,10 +95,10 @@
               "y0_norm": 0.05459057104383244,
               "x1_norm": 0.936099545549805,
               "y1_norm": 0.13906729027275763,
-              "text": "Список  Список  (тип данных  list ) – набор объектов с упорядоченными индексами. В качестве  элементов списка можно брать объекты любой природы: числа, строки, другие списки, и т. д.  Можно обращаться к целому списку или к его элементам, можно сделать срез списка и  объединять списки:",
-              "text_length": 285,
+              "text": "Список Список  (тип данных  list ) – набор объектов с упорядоченными индексами. В качестве элементов списка можно брать объекты любой природы: числа, строки, другие списки, и т. д. Можно обращаться к целому списку или к его элементам, можно сделать срез списка и объединять списки:",
+              "text_length": 281,
               "word_count": 44,
-              "char_density": 8.462574664405466,
+              "char_density": 8.343801686659425,
               "font_count": 4,
               "primary_font_name": "Calibri-Light",
               "primary_font_size": 12.0,
@@ -123,7 +123,7 @@
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0,
-              "special_char_ratio": 0.042105263157894736,
+              "special_char_ratio": 0.042704626334519574,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -137,7 +137,7 @@
             538.54,
             296.19
           ],
-          "text": "list_1 = [1, 2, 3, 4, 5, 6]  print(\"Список целиком:\", list_1)   Список целиком: [1, 2, 3, 4, 5, 6]   print(\"Элемент списка с индексом 2:\", list_1[2])    Элемент списка с индексом 2: 3  print(\"Выводим элементы списка, начиная со 2-го\", list_1[2:])   Выводим элементы списка, начиная со 2-го: [3, 4, 5, 6]  print(\"Выводим список со 2 по 4 элемент:\", list_1[2:5])  Выводим список со 2 по 4 элемент: [3, 4, 5]   print(\"Выводим список до 4-го элемента:\", list_1[:5])  Выводим список до 4-го элемента: [1, 2, 3, 4, 5]  print([1, 2, 3,] + [4, 5, 6])  # Объединение списков  [1, 2, 3, 4, 5, 6]",
+          "text": "list_1 = [1, 2, 3, 4, 5, 6] print(\"Список целиком:\", list_1) Список целиком: [1, 2, 3, 4, 5, 6] print(\"Элемент списка с индексом 2:\", list_1[2]) Элемент списка с индексом 2: 3 print(\"Выводим элементы списка, начиная со 2-го\", list_1[2:]) Выводим элементы списка, начиная со 2-го: [3, 4, 5, 6] print(\"Выводим список со 2 по 4 элемент:\", list_1[2:5]) Выводим список со 2 по 4 элемент: [3, 4, 5] print(\"Выводим список до 4-го элемента:\", list_1[:5]) Выводим список до 4-го элемента: [1, 2, 3, 4, 5] print([1, 2, 3,] + [4, 5, 6])  # Объединение списков [1, 2, 3, 4, 5, 6]",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -201,10 +201,10 @@
               "y0_norm": 0.14010120260313325,
               "x1_norm": 0.9310857145027924,
               "y1_norm": 0.36027587427523905,
-              "text": "list_1 = [1, 2, 3, 4, 5, 6]  print(\"Список целиком:\", list_1)   Список целиком: [1, 2, 3, 4, 5, 6]   print(\"Элемент списка с индексом 2:\", list_1[2])    Элемент списка с индексом 2: 3  print(\"Выводим элементы списка, начиная со 2-го\", list_1[2:])   Выводим элементы списка, начиная со 2-го: [3, 4, 5, 6]  print(\"Выводим список со 2 по 4 элемент:\", list_1[2:5])  Выводим список со 2 по 4 элемент: [3, 4, 5]   print(\"Выводим список до 4-го элемента:\", list_1[:5])  Выводим список до 4-го элемента: [1, 2, 3, 4, 5]  print([1, 2, 3,] + [4, 5, 6])  # Объединение списков  [1, 2, 3, 4, 5, 6]",
-              "text_length": 585,
+              "text": "list_1 = [1, 2, 3, 4, 5, 6] print(\"Список целиком:\", list_1) Список целиком: [1, 2, 3, 4, 5, 6] print(\"Элемент списка с индексом 2:\", list_1[2]) Элемент списка с индексом 2: 3 print(\"Выводим элементы списка, начиная со 2-го\", list_1[2:]) Выводим элементы списка, начиная со 2-го: [3, 4, 5, 6] print(\"Выводим список со 2 по 4 элемент:\", list_1[2:5]) Выводим список со 2 по 4 элемент: [3, 4, 5] print(\"Выводим список до 4-го элемента:\", list_1[:5]) Выводим список до 4-го элемента: [1, 2, 3, 4, 5] print([1, 2, 3,] + [4, 5, 6])  # Объединение списков [1, 2, 3, 4, 5, 6]",
+              "text_length": 567,
               "word_count": 98,
-              "char_density": 7.123667877760022,
+              "char_density": 6.904478096905868,
               "font_count": 3,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -228,8 +228,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.09914529914529914,
-              "special_char_ratio": 0.1829059829059829,
+              "digit_ratio": 0.10229276895943562,
+              "special_char_ratio": 0.18871252204585537,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -243,7 +243,7 @@
             545.86,
             344.52
           ],
-          "text": "Для работы с индексами элементов могут оказаться полезными функции  enumerate() ,  range()  и  len() . Функция  len(x)  возвращает количество элементов в объекте  x,  enumerate()  последовательно перебирает и возвращает индекс элемента и сам элемент:",
+          "text": "Для работы с индексами элементов могут оказаться полезными функции  enumerate() , range()  и  len() . Функция  len(x)  возвращает количество элементов в объекте  x, enumerate()  последовательно перебирает и возвращает индекс элемента и сам элемент:",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -296,10 +296,10 @@
               "y0_norm": 0.36798764389239363,
               "x1_norm": 0.9437413156283551,
               "y1_norm": 0.41906291301294896,
-              "text": "Для работы с индексами элементов могут оказаться полезными функции  enumerate() ,  range()  и  len() . Функция  len(x)  возвращает количество элементов в объекте  x,  enumerate()  последовательно перебирает и возвращает индекс элемента и сам элемент:",
-              "text_length": 250,
+              "text": "Для работы с индексами элементов могут оказаться полезными функции  enumerate() , range()  и  len() . Функция  len(x)  возвращает количество элементов в объекте  x, enumerate()  последовательно перебирает и возвращает индекс элемента и сам элемент:",
+              "text_length": 248,
               "word_count": 33,
-              "char_density": 12.166997432169788,
+              "char_density": 12.069661452712431,
               "font_count": 2,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -324,7 +324,7 @@
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0,
-              "special_char_ratio": 0.056,
+              "special_char_ratio": 0.056451612903225805,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -338,7 +338,7 @@
             480.94,
             442.37
           ],
-          "text": "l = ['a', 'b', 'c']  for nom, el in enumerate(l):       print('У элемента {} индекс {}'.format(el, nom))   У элемента a индекс  0  У элемента b индекс 1  У элемента c индекс 2",
+          "text": "l = ['a', 'b', 'c'] for nom, el in enumerate(l): print('У элемента {} индекс {}'.format(el, nom)) У элемента a индекс  0 У элемента b индекс 1 У элемента c индекс 2",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -391,10 +391,10 @@
               "y0_norm": 0.4203887535307248,
               "x1_norm": 0.8315006564655791,
               "y1_norm": 0.5380844677508947,
-              "text": "l = ['a', 'b', 'c']  for nom, el in enumerate(l):       print('У элемента {} индекс {}'.format(el, nom))   У элемента a индекс  0  У элемента b индекс 1  У элемента c индекс 2",
-              "text_length": 175,
+              "text": "l = ['a', 'b', 'c'] for nom, el in enumerate(l): print('У элемента {} индекс {}'.format(el, nom)) У элемента a индекс  0 У элемента b индекс 1 У элемента c индекс 2",
+              "text_length": 164,
               "word_count": 31,
-              "char_density": 4.261341582537395,
+              "char_density": 3.9934858259207586,
               "font_count": 2,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -418,8 +418,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.017142857142857144,
-              "special_char_ratio": 0.15428571428571428,
+              "digit_ratio": 0.018292682926829267,
+              "special_char_ratio": 0.16463414634146342,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -433,7 +433,7 @@
             545.74,
             512.33
           ],
-          "text": "for i in range(len(l)):      print('Под номером {} находится элемент {}'.format(i,l[i]))  под номером 0 находится элемент a  под номером 1 находится элемент b  под номером 2 находится элемент c",
+          "text": "for i in range(len(l)): print('Под номером {} находится элемент {}'.format(i,l[i])) под номером 0 находится элемент a под номером 1 находится элемент b под номером 2 находится элемент c",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -486,10 +486,10 @@
               "y0_norm": 0.5393738172452455,
               "x1_norm": 0.9435338467574441,
               "y1_norm": 0.6231815343780454,
-              "text": "for i in range(len(l)):      print('Под номером {} находится элемент {}'.format(i,l[i]))  под номером 0 находится элемент a  под номером 1 находится элемент b  под номером 2 находится элемент c",
-              "text_length": 193,
+              "text": "for i in range(len(l)): print('Под номером {} находится элемент {}'.format(i,l[i])) под номером 0 находится элемент a под номером 1 находится элемент b под номером 2 находится элемент c",
+              "text_length": 185,
               "word_count": 28,
-              "char_density": 6.077853460874619,
+              "char_density": 5.825921711201059,
               "font_count": 2,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -513,8 +513,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.015544041450777202,
-              "special_char_ratio": 0.09844559585492228,
+              "digit_ratio": 0.016216216216216217,
+              "special_char_ratio": 0.10270270270270271,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -528,7 +528,7 @@
             488.06,
             587.72
           ],
-          "text": "В  Python  можно создать копию или псевдокопию списка:  list_1 =   [1, 2, 3]  list_2 = list_1.copy()  # Копия   list_3 = list_1  # Псевдокопия, так как list_1 и list_3  ссылаются на один и тот же список",
+          "text": "В  Python  можно создать копию или псевдокопию списка: list_1 =   [1, 2, 3] list_2 = list_1.copy()  # Копия list_3 = list_1  # Псевдокопия, так как list_1 и list_3 ссылаются на один и тот же список",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -591,10 +591,10 @@
               "y0_norm": 0.631367687299725,
               "x1_norm": 0.8438104761396236,
               "y1_norm": 0.7148834762451248,
-              "text": "В  Python  можно создать копию или псевдокопию списка:  list_1 =   [1, 2, 3]  list_2 = list_1.copy()  # Копия   list_3 = list_1  # Псевдокопия, так как list_1 и list_3  ссылаются на один и тот же список",
-              "text_length": 202,
+              "text": "В  Python  можно создать копию или псевдокопию списка: list_1 =   [1, 2, 3] list_2 = list_1.copy()  # Копия list_3 = list_1  # Псевдокопия, так как list_1 и list_3 ссылаются на один и тот же список",
+              "text_length": 197,
               "word_count": 35,
-              "char_density": 7.296709343024511,
+              "char_density": 7.116097725622914,
               "font_count": 3,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -618,8 +618,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.04950495049504951,
-              "special_char_ratio": 0.10396039603960396,
+              "digit_ratio": 0.050761421319796954,
+              "special_char_ratio": 0.1065989847715736,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -633,7 +633,7 @@
             541.66,
             622.61
           ],
-          "text": "Если в  list_3  изменить какой-либо элемент, то этот же элемент изменится и в  list_1 .  При изменении элемента в  list_2  изменений в  list_1  не будет.",
+          "text": "Если в  list_3  изменить какой-либо элемент, то этот же элемент изменится и в  list_1 . При изменении элемента в  list_2  изменений в  list_1  не будет.",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -686,10 +686,10 @@
               "y0_norm": 0.7234710304244798,
               "x1_norm": 0.9364799051464748,
               "y1_norm": 0.757322536488425,
-              "text": "Если в  list_3  изменить какой-либо элемент, то этот же элемент изменится и в  list_1 .  При изменении элемента в  list_2  изменений в  list_1  не будет.",
-              "text_length": 153,
+              "text": "Если в  list_3  изменить какой-либо элемент, то этот же элемент изменится и в  list_1 . При изменении элемента в  list_2  изменений в  list_1  не будет.",
+              "text_length": 152,
               "word_count": 25,
-              "char_density": 11.33211936955315,
+              "char_density": 11.258053229882869,
               "font_count": 2,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -713,8 +713,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.026143790849673203,
-              "special_char_ratio": 0.05228758169934641,
+              "digit_ratio": 0.02631578947368421,
+              "special_char_ratio": 0.05263157894736842,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -806,12 +806,12 @@
         {
           "type": "unknown",
           "bbox": [
-            119.18,
+            439.3,
             639.21,
             537.46,
-            745.27
+            666.53
           ],
-          "text": "Таблица 3  Методы списков  Метод  Описание   l.append(x)   Добавляет элемент  x  в список  l   l.extend(x)   Добавляет новый список  x  в конец списка  l   l.count(x)   Подсчитывает количество вхождений  элемента  x  в список  l",
+          "text": "Таблица 3 Методы списков",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -822,11 +822,6 @@
               "name": "TimesNewRomanPS-BoldMT",
               "size": 12.0,
               "flags": 20
-            },
-            {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 12
             }
           ],
           "font": [
@@ -839,16 +834,24 @@
               "name": "TimesNewRomanPS-BoldMT",
               "size": 12.0,
               "flags": 20
-            },
-            {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 12
             }
           ],
           "source": "pymupdf_text",
-          "id": 8,
+          "_source_bbox": [
+            119.18,
+            639.21,
+            537.46,
+            745.27
+          ],
+          "id": "p7::8::split-1",
           "order": 8,
+          "source_element_id": 8,
+          "source_bbox": [
+            119.18,
+            639.21,
+            537.46,
+            745.27
+          ],
           "classification": {
             "type": "table_caption",
             "method": "heuristic",
@@ -861,26 +864,26 @@
             ],
             "features": {
               "bbox": [
-                119.18,
+                439.3,
                 639.21,
                 537.46,
-                745.27
+                666.53
               ],
-              "width": 418.28000000000003,
-              "height": 106.05999999999995,
-              "area": 44362.77679999998,
-              "aspect_ratio": 3.9438053931736774,
-              "x_center_norm": 0.5676348308121159,
-              "y_center_norm": 0.8420182018579003,
-              "x0_norm": 0.20605116695963682,
+              "width": 98.16000000000003,
+              "height": 27.319999999999936,
+              "area": 2681.7311999999943,
+              "aspect_ratio": 3.592972181551986,
+              "x_center_norm": 0.8443637264620526,
+              "y_center_norm": 0.7941298154497969,
+              "x0_norm": 0.7595089582595105,
               "y0_norm": 0.777514236116937,
               "x1_norm": 0.9292184946645948,
-              "y1_norm": 0.9065221675988636,
-              "text": "Таблица 3  Методы списков  Метод  Описание   l.append(x)   Добавляет элемент  x  в список  l   l.extend(x)   Добавляет новый список  x  в конец списка  l   l.count(x)   Подсчитывает количество вхождений  элемента  x  в список  l",
-              "text_length": 228,
-              "word_count": 31,
-              "char_density": 5.139443841125836,
-              "font_count": 3,
+              "y1_norm": 0.8107453947826567,
+              "text": "Таблица 3 Методы списков",
+              "text_length": 24,
+              "word_count": 4,
+              "char_density": 8.949442807690811,
+              "font_count": 2,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
               "primary_font_flags": 4,
@@ -893,7 +896,7 @@
               "is_larger_than_body": false,
               "is_smaller_than_body": false,
               "size_percentile": 0.7142857142857143,
-              "font_family_diversity": 3,
+              "font_family_diversity": 2,
               "font_size_variance": 0.0,
               "starts_with_number": false,
               "starts_with_bullet": false,
@@ -903,8 +906,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.0043859649122807015,
-              "special_char_ratio": 0.039473684210526314,
+              "digit_ratio": 0.041666666666666664,
+              "special_char_ratio": 0.0,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -913,10 +916,10 @@
         {
           "type": "unknown",
           "bbox": [
-            113.18,
-            666.34,
-            482.26,
-            746.76
+            113.37,
+            666.5,
+            482.07,
+            746.6
           ],
           "text": null,
           "font": null,
@@ -1274,14 +1277,14 @@
               "Overlaps with 1 detected table region(s)"
             ],
             "linked_elements": [
-              8
+              "p7::8::split-1"
             ],
             "features": {
               "bbox": [
-                113.18,
-                666.34,
-                482.26,
-                746.76
+                113.37,
+                666.5,
+                482.07,
+                746.6
               ],
               "width": 369.08,
               "height": 80.41999999999996,
@@ -1293,6 +1296,130 @@
               "_line_count": 22,
               "_line_intersections": 32,
               "_grid_coherence": 0.49787778102555813
+            }
+          },
+          "source_bbox": [
+            113.18,
+            666.34,
+            482.26,
+            746.76
+          ]
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            119.18,
+            668.37,
+            465.34,
+            745.27
+          ],
+          "text": "Метод Описание l.append(x) Добавляет элемент  x  в список  l l.extend(x) Добавляет новый список  x  в конец списка  l l.count(x) Подсчитывает количество вхождений элемента  x  в список  l",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            },
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 12
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            },
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 12
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "_source_bbox": [
+            119.18,
+            639.21,
+            537.46,
+            745.27
+          ],
+          "id": "p7::8::split-2",
+          "order": 10,
+          "source_element_id": 8,
+          "source_bbox": [
+            119.18,
+            639.21,
+            537.46,
+            745.27
+          ],
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                119.18,
+                668.37,
+                465.34,
+                745.27
+              ],
+              "width": 346.15999999999997,
+              "height": 76.89999999999998,
+              "area": 26619.70399999999,
+              "aspect_ratio": 4.50143042912874,
+              "x_center_norm": 0.505290435103402,
+              "y_center_norm": 0.8597528392424608,
+              "x0_norm": 0.20605116695963682,
+              "y0_norm": 0.812983510886058,
+              "x1_norm": 0.8045297032471672,
+              "y1_norm": 0.9065221675988636,
+              "text": "Метод Описание l.append(x) Добавляет элемент  x  в список  l l.extend(x) Добавляет новый список  x  в конец списка  l l.count(x) Подсчитывает количество вхождений элемента  x  в список  l",
+              "text_length": 187,
+              "word_count": 27,
+              "char_density": 7.024871501200767,
+              "font_count": 3,
+              "primary_font_name": "TimesNewRomanPS-BoldMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 20,
+              "is_bold": true,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7142857142857143,
+              "font_family_diversity": 3,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.0481283422459893,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
             }
           }
         },
@@ -1319,16 +1446,15 @@
           },
           "source": "pymupdf_text",
           "id": 10,
-          "order": 10,
+          "order": 11,
           "classification": {
-            "type": "heading_1",
+            "type": "page_number",
             "method": "heuristic",
-            "heuristic_score": 0.7999999999999999,
+            "heuristic_score": 0.8999999999999999,
             "evidence": [
-              "Short text appropriate for heading",
-              "Positioned at left margin or center",
-              "Spacing separates block from surrounding text",
-              "Numbered heading pattern (depth 1)"
+              "Position in top/bottom margin",
+              "Short text with high digit ratio",
+              "Text is pure digits"
             ],
             "linked_elements": [],
             "features": {
@@ -1392,69 +1518,40 @@
         {
           "type": "unknown",
           "bbox": [
-            69.62,
+            415.03,
             44.88,
             541.37,
-            107.04
+            56.88
           ],
-          "text": "Продолжение таблицы 3  l.index(x[, start [, stop]])   Находит индекс элемента со значением  x   l.insert(i, x)   Вставляет  x  после элемента с индексом  i   l.pop([i])",
+          "text": "Продолжение таблицы 3",
           "fonts": [
             {
               "name": "Calibri-Light",
               "size": 12.0,
               "flags": 0
-            },
-            {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 12
-            },
-            {
-              "name": "TimesNewRomanPS-BoldMT",
-              "size": 12.0,
-              "flags": 20
-            },
-            {
-              "name": "TimesNewRomanPSMT",
-              "size": 12.0,
-              "flags": 4
-            },
-            {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 13
             }
           ],
-          "font": [
-            {
-              "name": "Calibri-Light",
-              "size": 12.0,
-              "flags": 0
-            },
-            {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 12
-            },
-            {
-              "name": "TimesNewRomanPS-BoldMT",
-              "size": 12.0,
-              "flags": 20
-            },
-            {
-              "name": "TimesNewRomanPSMT",
-              "size": 12.0,
-              "flags": 4
-            },
-            {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 13
-            }
-          ],
+          "font": {
+            "name": "Calibri-Light",
+            "size": 12.0,
+            "flags": 0
+          },
           "source": "pymupdf_text",
-          "id": 0,
+          "_source_bbox": [
+            69.62,
+            44.88,
+            541.37,
+            107.04
+          ],
+          "id": "p8::0::split-1",
           "order": 0,
+          "source_element_id": 0,
+          "source_bbox": [
+            69.62,
+            44.88,
+            541.37,
+            107.04
+          ],
           "classification": {
             "type": "table_caption",
             "method": "heuristic",
@@ -1467,26 +1564,26 @@
             ],
             "features": {
               "bbox": [
-                69.62,
+                415.03,
                 44.88,
                 541.37,
-                107.04
+                56.88
               ],
-              "width": 471.75,
-              "height": 62.160000000000004,
-              "area": 29323.980000000003,
-              "aspect_ratio": 7.5892857142857135,
-              "x_center_norm": 0.5281725226576124,
-              "y_center_norm": 0.09239527131215491,
-              "x0_norm": 0.12036652327345121,
+              "width": 126.34000000000003,
+              "height": 12.0,
+              "area": 1516.0800000000004,
+              "aspect_ratio": 10.528333333333336,
+              "x_center_norm": 0.8267634505797812,
+              "y_center_norm": 0.061888775728836776,
+              "x0_norm": 0.7175483791177887,
               "y0_norm": 0.05459057104383244,
               "x1_norm": 0.9359785220417737,
-              "y1_norm": 0.13019997158047736,
-              "text": "Продолжение таблицы 3  l.index(x[, start [, stop]])   Находит индекс элемента со значением  x   l.insert(i, x)   Вставляет  x  после элемента с индексом  i   l.pop([i])",
-              "text_length": 168,
-              "word_count": 23,
-              "char_density": 5.729099528781563,
-              "font_count": 5,
+              "y1_norm": 0.06918698041384111,
+              "text": "Продолжение таблицы 3",
+              "text_length": 21,
+              "word_count": 3,
+              "char_density": 13.851511793572895,
+              "font_count": 1,
               "primary_font_name": "Calibri-Light",
               "primary_font_size": 12.0,
               "primary_font_flags": 0,
@@ -1499,30 +1596,30 @@
               "is_larger_than_body": false,
               "is_smaller_than_body": false,
               "size_percentile": 0.7142857142857143,
-              "font_family_diversity": 4,
+              "font_family_diversity": 1,
               "font_size_variance": 0.0,
               "starts_with_number": false,
               "starts_with_bullet": false,
               "ends_with_colon": false,
               "ends_with_period": false,
-              "has_code_pattern": true,
+              "has_code_pattern": false,
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.005952380952380952,
-              "special_char_ratio": 0.10714285714285714,
+              "digit_ratio": 0.047619047619047616,
+              "special_char_ratio": 0.0,
               "looks_like_page_number": false,
-              "looks_like_running_header": false
+              "looks_like_running_header": true
             }
           }
         },
         {
           "type": "unknown",
           "bbox": [
-            63.5,
-            59.16,
-            531.94,
-            174.14
+            63.74,
+            59.4,
+            531.7,
+            173.9
           ],
           "text": null,
           "font": null,
@@ -2009,15 +2106,14 @@
               "Drawing forms line grid: 32 lines, 48 intersections, coherence 0.73"
             ],
             "linked_elements": [
-              0,
-              12
+              "p8::0::split-1"
             ],
             "features": {
               "bbox": [
-                63.5,
-                59.16,
-                531.94,
-                174.14
+                63.74,
+                59.4,
+                531.7,
+                173.9
               ],
               "width": 468.44000000000005,
               "height": 114.97999999999999,
@@ -2030,6 +2126,141 @@
               "_line_intersections": 48,
               "_grid_coherence": 0.7337067237178132
             }
+          },
+          "source_bbox": [
+            63.5,
+            59.16,
+            531.94,
+            174.14
+          ]
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            69.62,
+            60.68,
+            513.34,
+            107.04
+          ],
+          "text": "l.index(x[, start [, stop]]) Находит индекс элемента со значением  x l.insert(i, x) Вставляет  x  после элемента с индексом  i l.pop([i])",
+          "fonts": [
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 12
+            },
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 13
+            }
+          ],
+          "font": [
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 12
+            },
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 13
+            }
+          ],
+          "source": "pymupdf_text",
+          "_source_bbox": [
+            69.62,
+            44.88,
+            541.37,
+            107.04
+          ],
+          "id": "p8::0::split-2",
+          "order": 2,
+          "source_element_id": 0,
+          "source_bbox": [
+            69.62,
+            44.88,
+            541.37,
+            107.04
+          ],
+          "classification": {
+            "type": "code",
+            "method": "heuristic",
+            "heuristic_score": 0.7,
+            "evidence": [
+              "Detected code-like patterns (indentation, keywords, brackets)",
+              "Monospaced font"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                69.62,
+                60.68,
+                513.34,
+                107.04
+              ],
+              "width": 443.72,
+              "height": 46.36000000000001,
+              "area": 20570.859200000003,
+              "aspect_ratio": 9.571182053494391,
+              "x_center_norm": 0.5039418874424815,
+              "y_center_norm": 0.10200457414741061,
+              "x0_norm": 0.12036652327345121,
+              "y0_norm": 0.07380917671434385,
+              "x1_norm": 0.8875172516115117,
+              "y1_norm": 0.13019997158047736,
+              "text": "l.index(x[, start [, stop]]) Находит индекс элемента со значением  x l.insert(i, x) Вставляет  x  после элемента с индексом  i l.pop([i])",
+              "text_length": 137,
+              "word_count": 20,
+              "char_density": 6.659906553635834,
+              "font_count": 4,
+              "primary_font_name": "CourierNewPSMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 12,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": true,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7142857142857143,
+              "font_family_diversity": 3,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": true,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.13138686131386862,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
           }
         },
         {
@@ -2040,7 +2271,7 @@
             525.43,
             173.37
           ],
-          "text": "Удаляет  i -й элемент из списка, если индекс  не указан, берётся последний элемент   l.remove(x)   Удаляет элемент со значением  х   l.reverse()   Меняет порядок элементов на обратный   l.sort([key[, reverse]])   Сортирует элементы списка  l",
+          "text": "Удаляет  i -й элемент из списка, если индекс не указан, берётся последний элемент l.remove(x) Удаляет элемент со значением  х l.reverse() Меняет порядок элементов на обратный l.sort([key[, reverse]]) Сортирует элементы списка  l",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -2087,7 +2318,7 @@
           ],
           "source": "pymupdf_text",
           "id": 2,
-          "order": 2,
+          "order": 3,
           "classification": {
             "type": "code",
             "method": "heuristic",
@@ -2113,10 +2344,10 @@
               "y0_norm": 0.11426555801821789,
               "x1_norm": 0.9084197403557809,
               "y1_norm": 0.2108816243732003,
-              "text": "Удаляет  i -й элемент из списка, если индекс  не указан, берётся последний элемент   l.remove(x)   Удаляет элемент со значением  х   l.reverse()   Меняет порядок элементов на обратный   l.sort([key[, reverse]])   Сортирует элементы списка  l",
-              "text_length": 241,
+              "text": "Удаляет  i -й элемент из списка, если индекс не указан, берётся последний элемент l.remove(x) Удаляет элемент со значением  х l.reverse() Меняет порядок элементов на обратный l.sort([key[, reverse]]) Сортирует элементы списка  l",
+              "text_length": 228,
               "word_count": 31,
-              "char_density": 6.656541303177276,
+              "char_density": 6.297474759852361,
               "font_count": 4,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -2141,7 +2372,7 @@
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0,
-              "special_char_ratio": 0.07053941908713693,
+              "special_char_ratio": 0.07456140350877193,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2170,7 +2401,7 @@
           },
           "source": "pymupdf_text",
           "id": 3,
-          "order": 3,
+          "order": 4,
           "classification": {
             "type": "text",
             "method": "default",
@@ -2238,7 +2469,7 @@
             541.23,
             253.68
           ],
-          "text": "Словарь  Словарь  – это набор объектов с неупорядоченными индексами, индексация элементов  происходит по ключу. Рассмотрим два способа создания словаря:",
+          "text": "Словарь Словарь  – это набор объектов с неупорядоченными индексами, индексация элементов происходит по ключу. Рассмотрим два способа создания словаря:",
           "fonts": [
             {
               "name": "Calibri-Light",
@@ -2275,7 +2506,7 @@
           ],
           "source": "pymupdf_text",
           "id": 4,
-          "order": 4,
+          "order": 5,
           "classification": {
             "type": "text",
             "method": "default",
@@ -2301,10 +2532,10 @@
               "y0_norm": 0.217072934680979,
               "x1_norm": 0.935736475025711,
               "y1_norm": 0.3085680940819834,
-              "text": "Словарь  Словарь  – это набор объектов с неупорядоченными индексами, индексация элементов  происходит по ключу. Рассмотрим два способа создания словаря:",
-              "text_length": 152,
+              "text": "Словарь Словарь  – это набор объектов с неупорядоченными индексами, индексация элементов происходит по ключу. Рассмотрим два способа создания словаря:",
+              "text_length": 150,
               "word_count": 19,
-              "char_density": 4.168965288761653,
+              "char_density": 4.114110482330578,
               "font_count": 3,
               "primary_font_name": "Calibri-Light",
               "primary_font_size": 12.0,
@@ -2329,7 +2560,7 @@
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0,
-              "special_char_ratio": 0.02631578947368421,
+              "special_char_ratio": 0.02666666666666667,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2358,7 +2589,7 @@
           },
           "source": "pymupdf_text",
           "id": 5,
-          "order": 5,
+          "order": 6,
           "classification": {
             "type": "code",
             "method": "heuristic",
@@ -2427,7 +2658,7 @@
             387.31,
             315.63
           ],
-          "text": "d_1 = dict({name = 'Ivan', 'age' = 20})    print(d_1)  {'name’= 'Ivan', age' = 20}",
+          "text": "d_1 = dict({name = 'Ivan', 'age' = 20}) print(d_1) {'name’= 'Ivan', age' = 20}",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -2454,7 +2685,7 @@
           ],
           "source": "pymupdf_text",
           "id": 6,
-          "order": 6,
+          "order": 7,
           "classification": {
             "type": "code",
             "method": "heuristic",
@@ -2481,10 +2712,10 @@
               "y0_norm": 0.33397801006027344,
               "x1_norm": 0.6696230699373799,
               "y1_norm": 0.38392205745465313,
-              "text": "d_1 = dict({name = 'Ivan', 'age' = 20})    print(d_1)  {'name’= 'Ivan', age' = 20}",
-              "text_length": 82,
+              "text": "d_1 = dict({name = 'Ivan', 'age' = 20}) print(d_1) {'name’= 'Ivan', age' = 20}",
+              "text_length": 78,
               "word_count": 14,
-              "char_density": 6.603000322822297,
+              "char_density": 6.280902746099257,
               "font_count": 2,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -2508,8 +2739,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.07317073170731707,
-              "special_char_ratio": 0.3170731707317073,
+              "digit_ratio": 0.07692307692307693,
+              "special_char_ratio": 0.3333333333333333,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2523,7 +2754,7 @@
             541.61,
             349.8
           ],
-          "text": "В словаре  d_1  содержатся ключи  'name'  и  'age' , ключу  'name'  соответствует значение  'Ivan' :",
+          "text": "В словаре  d_1  содержатся ключи  'name'  и  'age' , ключу  'name'  соответствует значение 'Ivan' :",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -2560,7 +2791,7 @@
           ],
           "source": "pymupdf_text",
           "id": 7,
-          "order": 7,
+          "order": 8,
           "classification": {
             "type": "formula",
             "method": "heuristic",
@@ -2587,10 +2818,10 @@
               "y0_norm": 0.3914878629781076,
               "x1_norm": 0.9363934597835953,
               "y1_norm": 0.4254853331357528,
-              "text": "В словаре  d_1  содержатся ключи  'name'  и  'age' , ключу  'name'  соответствует значение  'Ivan' :",
-              "text_length": 100,
+              "text": "В словаре  d_1  содержатся ключи  'name'  и  'age' , ключу  'name'  соответствует значение 'Ivan' :",
+              "text_length": 99,
               "word_count": 15,
-              "char_density": 7.377399697519238,
+              "char_density": 7.303625700544046,
               "font_count": 3,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -2614,8 +2845,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.01,
-              "special_char_ratio": 0.11,
+              "digit_ratio": 0.010101010101010102,
+              "special_char_ratio": 0.1111111111111111,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2629,7 +2860,7 @@
             221.81,
             377.79
           ],
-          "text": "print(d_1['name'])  Ivan",
+          "text": "print(d_1['name']) Ivan",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -2656,7 +2887,7 @@
           ],
           "source": "pymupdf_text",
           "id": 8,
-          "order": 8,
+          "order": 9,
           "classification": {
             "type": "formula",
             "method": "heuristic",
@@ -2683,10 +2914,10 @@
               "y0_norm": 0.4268111736535286,
               "x1_norm": 0.3834889188061507,
               "y1_norm": 0.4595314579912981,
-              "text": "print(d_1['name'])  Ivan",
-              "text_length": 24,
+              "text": "print(d_1['name']) Ivan",
+              "text_length": 23,
               "word_count": 2,
-              "char_density": 6.520450986992508,
+              "char_density": 6.248765529201153,
               "font_count": 2,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -2710,8 +2941,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.041666666666666664,
-              "special_char_ratio": 0.2916666666666667,
+              "digit_ratio": 0.043478260869565216,
+              "special_char_ratio": 0.30434782608695654,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2725,7 +2956,7 @@
             444.58,
             439.97
           ],
-          "text": "Из словаря можно удалить значение по ключу, используя метод  del :  del d_1['name']  print(d_1)  {'age' = 22}",
+          "text": "Из словаря можно удалить значение по ключу, используя метод  del : del d_1['name'] print(d_1) {'age' = 22}",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -2772,7 +3003,7 @@
           ],
           "source": "pymupdf_text",
           "id": 9,
-          "order": 9,
+          "order": 10,
           "classification": {
             "type": "code",
             "method": "heuristic",
@@ -2798,10 +3029,10 @@
               "y0_norm": 0.4670972635147525,
               "x1_norm": 0.7686375885795883,
               "y1_norm": 0.535165185876893,
-              "text": "Из словаря можно удалить значение по ключу, используя метод  del :  del d_1['name']  print(d_1)  {'age' = 22}",
-              "text_length": 109,
+              "text": "Из словаря можно удалить значение по ключу, используя метод  del : del d_1['name'] print(d_1) {'age' = 22}",
+              "text_length": 106,
               "word_count": 17,
-              "char_density": 5.414822282154643,
+              "char_density": 5.265790476223781,
               "font_count": 4,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -2825,8 +3056,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.03669724770642202,
-              "special_char_ratio": 0.13761467889908258,
+              "digit_ratio": 0.03773584905660377,
+              "special_char_ratio": 0.14150943396226415,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2840,7 +3071,7 @@
             497.14,
             502.22
           ],
-          "text": "С помощью оператора  in  можно проверить факт присутствия ключа в словаре:  d_2 = {'a': 2, 'b': 4}  print('a' in d_2)  # Проверяется есть ли a в d_2   True",
+          "text": "С помощью оператора  in  можно проверить факт присутствия ключа в словаре: d_2 = {'a': 2, 'b': 4} print('a' in d_2)  # Проверяется есть ли a в d_2 True",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -2877,7 +3108,7 @@
           ],
           "source": "pymupdf_text",
           "id": 10,
-          "order": 10,
+          "order": 11,
           "classification": {
             "type": "text",
             "method": "default",
@@ -2903,10 +3134,10 @@
               "y0_norm": 0.5428769554940476,
               "x1_norm": 0.8595089540385454,
               "y1_norm": 0.610884059483813,
-              "text": "С помощью оператора  in  можно проверить факт присутствия ключа в словаре:  d_2 = {'a': 2, 'b': 4}  print('a' in d_2)  # Проверяется есть ли a в d_2   True",
-              "text_length": 155,
+              "text": "С помощью оператора  in  можно проверить факт присутствия ключа в словаре: d_2 = {'a': 2, 'b': 4} print('a' in d_2)  # Проверяется есть ли a в d_2 True",
+              "text_length": 151,
               "word_count": 28,
-              "char_density": 6.7243442449860265,
+              "char_density": 6.550812780599291,
               "font_count": 3,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -2930,8 +3161,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.03225806451612903,
-              "special_char_ratio": 0.12258064516129032,
+              "digit_ratio": 0.033112582781456956,
+              "special_char_ratio": 0.12582781456953643,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -2972,7 +3203,7 @@
           ],
           "source": "pymupdf_text",
           "id": 11,
-          "order": 11,
+          "order": 12,
           "classification": {
             "type": "formula",
             "method": "heuristic",
@@ -3067,7 +3298,7 @@
           ],
           "source": "pymupdf_text",
           "id": 12,
-          "order": 12,
+          "order": 13,
           "classification": {
             "type": "table_caption",
             "method": "heuristic",
@@ -3075,9 +3306,7 @@
             "evidence": [
               "Matches table caption pattern: '^(table|таблица)\\s*\\d+'"
             ],
-            "linked_elements": [
-              1
-            ],
+            "linked_elements": [],
             "features": {
               "bbox": [
                 56.52,
@@ -3141,7 +3370,7 @@
           "font": null,
           "source": "pymupdf_image",
           "id": 13,
-          "order": 13,
+          "order": 14,
           "_raster_table_candidate": {
             "status": "pending_image_processing",
             "reason": "near_table_caption",
@@ -3196,7 +3425,7 @@
           },
           "source": "pymupdf_text",
           "id": 14,
-          "order": 14,
+          "order": 15,
           "classification": {
             "type": "text",
             "method": "default",
@@ -3279,16 +3508,15 @@
           },
           "source": "pymupdf_text",
           "id": 15,
-          "order": 15,
+          "order": 16,
           "classification": {
-            "type": "heading_1",
+            "type": "page_number",
             "method": "heuristic",
-            "heuristic_score": 0.7999999999999999,
+            "heuristic_score": 0.8999999999999999,
             "evidence": [
-              "Short text appropriate for heading",
-              "Positioned at left margin or center",
-              "Spacing separates block from surrounding text",
-              "Numbered heading pattern (depth 1)"
+              "Position in top/bottom margin",
+              "Short text with high digit ratio",
+              "Text is pure digits"
             ],
             "linked_elements": [],
             "features": {
@@ -3452,7 +3680,9 @@
             "evidence": [
               "Extracted as image from PDF"
             ],
-            "linked_elements": [],
+            "linked_elements": [
+              "p10::2::split-1"
+            ],
             "features": {
               "bbox": [
                 114.38,
@@ -3472,72 +3702,73 @@
         {
           "type": "unknown",
           "bbox": [
-            56.52,
+            280.85,
             158.05,
             320.35,
-            203.37
+            171.33
           ],
-          "text": "Рис. 7.   В таблицах 6 и 7 перечислены флаги.  Таблица 6 – Флаги 1",
+          "text": "Рис. 7.",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
               "size": 12.0,
               "flags": 4
-            },
-            {
-              "name": "TimesNewRomanPS-BoldMT",
-              "size": 12.0,
-              "flags": 20
             }
           ],
-          "font": [
-            {
-              "name": "TimesNewRomanPSMT",
-              "size": 12.0,
-              "flags": 4
-            },
-            {
-              "name": "TimesNewRomanPS-BoldMT",
-              "size": 12.0,
-              "flags": 20
-            }
-          ],
+          "font": {
+            "name": "TimesNewRomanPSMT",
+            "size": 12.0,
+            "flags": 4
+          },
           "source": "pymupdf_text",
-          "id": 2,
+          "_source_bbox": [
+            56.52,
+            158.05,
+            320.35,
+            203.37
+          ],
+          "id": "p10::2::split-1",
           "order": 2,
+          "source_element_id": 2,
+          "source_bbox": [
+            56.52,
+            158.05,
+            320.35,
+            203.37
+          ],
           "classification": {
             "type": "figure_caption",
             "method": "heuristic",
             "heuristic_score": 0.8,
             "evidence": [
               "Matches figure caption pattern: '^(figure|рисунок|fig\\.|рис\\.)\\s*\\d+'",
-              "Near image element (vertical distance: 82.1)"
+              "Near image element (vertical distance: 66.0)"
             ],
             "linked_elements": [
-              3
+              1
             ],
             "features": {
               "bbox": [
-                56.52,
+                280.85,
                 158.05,
                 320.35,
-                203.37
+                171.33
               ],
-              "width": 263.83000000000004,
-              "height": 45.31999999999999,
-              "area": 11956.7756,
-              "aspect_ratio": 5.821491615180937,
-              "x_center_norm": 0.32578663908406746,
-              "y_center_norm": 0.2198097614378556,
-              "x0_norm": 0.09771783819901556,
+              "width": 39.5,
+              "height": 13.280000000000001,
+              "area": 524.5600000000001,
+              "aspect_ratio": 2.9743975903614457,
+              "x_center_norm": 0.5197095216317069,
+              "y_center_norm": 0.20032355492889403,
+              "x0_norm": 0.4855636032942944,
               "y0_norm": 0.19224687507748925,
               "x1_norm": 0.5538554399691195,
-              "y1_norm": 0.247372647798222,
-              "text": "Рис. 7.   В таблицах 6 и 7 перечислены флаги.  Таблица 6 – Флаги 1",
-              "text_length": 66,
-              "word_count": 14,
-              "char_density": 5.519882801848351,
-              "font_count": 2,
+              "y1_norm": 0.20840023478029884,
+              "text": "Рис. 7.",
+              "text_length": 7,
+              "word_count": 2,
+              "char_density": 7.0,
+              "font_count": 1,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
               "primary_font_flags": 4,
@@ -3550,7 +3781,199 @@
               "is_larger_than_body": false,
               "is_smaller_than_body": false,
               "size_percentile": 0.7142857142857143,
-              "font_family_diversity": 2,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": true,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": true,
+              "digit_ratio": 0.14285714285714285,
+              "special_char_ratio": 0.2857142857142857,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            56.52,
+            174.25,
+            262.97,
+            187.53
+          ],
+          "text": "В таблицах 6 и 7 перечислены флаги.",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPS-BoldMT",
+            "size": 12.0,
+            "flags": 20
+          },
+          "source": "pymupdf_text",
+          "_source_bbox": [
+            56.52,
+            158.05,
+            320.35,
+            203.37
+          ],
+          "id": "p10::2::split-2",
+          "order": 3,
+          "source_element_id": 2,
+          "source_bbox": [
+            56.52,
+            158.05,
+            320.35,
+            203.37
+          ],
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                56.52,
+                174.25,
+                262.97,
+                187.53
+              ],
+              "width": 206.45000000000002,
+              "height": 13.280000000000001,
+              "area": 2741.6560000000004,
+              "aspect_ratio": 15.545933734939759,
+              "x_center_norm": 0.2761842898637958,
+              "y_center_norm": 0.22002870757840573,
+              "x0_norm": 0.09771783819901556,
+              "y0_norm": 0.21195202772700095,
+              "x1_norm": 0.4546507415285761,
+              "y1_norm": 0.22810538742981054,
+              "text": "В таблицах 6 и 7 перечислены флаги.",
+              "text_length": 35,
+              "word_count": 7,
+              "char_density": 12.766007113948648,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPS-BoldMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 20,
+              "is_bold": true,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7142857142857143,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": true,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.05714285714285714,
+              "special_char_ratio": 0.02857142857142857,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            56.52,
+            190.09,
+            171.5,
+            203.37
+          ],
+          "text": "Таблица 6 – Флаги 1",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPS-BoldMT",
+            "size": 12.0,
+            "flags": 20
+          },
+          "source": "pymupdf_text",
+          "_source_bbox": [
+            56.52,
+            158.05,
+            320.35,
+            203.37
+          ],
+          "id": "p10::2::split-3",
+          "order": 4,
+          "source_element_id": 2,
+          "source_bbox": [
+            56.52,
+            158.05,
+            320.35,
+            203.37
+          ],
+          "classification": {
+            "type": "table_caption",
+            "method": "heuristic",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Matches table caption pattern: '^(table|таблица)\\s*\\d+'"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                56.52,
+                190.09,
+                171.5,
+                203.37
+              ],
+              "width": 114.97999999999999,
+              "height": 13.280000000000001,
+              "area": 1526.9344,
+              "aspect_ratio": 8.658132530120481,
+              "x_center_norm": 0.19711271643789388,
+              "y_center_norm": 0.2392959679468172,
+              "x0_norm": 0.09771783819901556,
+              "y0_norm": 0.2312192880954124,
+              "x1_norm": 0.29650759467677223,
+              "y1_norm": 0.247372647798222,
+              "text": "Таблица 6 – Флаги 1",
+              "text_length": 19,
+              "word_count": 5,
+              "char_density": 12.44323266277844,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPS-BoldMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 20,
+              "is_bold": true,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7142857142857143,
+              "font_family_diversity": 1,
               "font_size_variance": 0.0,
               "starts_with_number": false,
               "starts_with_bullet": false,
@@ -3559,9 +3982,9 @@
               "has_code_pattern": false,
               "has_formula_pattern": false,
               "is_all_caps": false,
-              "is_title_case": false,
-              "digit_ratio": 0.07575757575757576,
-              "special_char_ratio": 0.06060606060606061,
+              "is_title_case": true,
+              "digit_ratio": 0.10526315789473684,
+              "special_char_ratio": 0.05263157894736842,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -3579,7 +4002,14 @@
           "font": null,
           "source": "pymupdf_image",
           "id": 3,
-          "order": 3,
+          "order": 5,
+          "_raster_table_candidate": {
+            "status": "pending_image_processing",
+            "reason": "near_table_caption",
+            "caption_ids": [
+              "p10::2::split-3"
+            ]
+          },
           "classification": {
             "type": "figure",
             "method": "heuristic",
@@ -3587,9 +4017,7 @@
             "evidence": [
               "Extracted as image from PDF"
             ],
-            "linked_elements": [
-              2
-            ],
+            "linked_elements": [],
             "features": {
               "bbox": [
                 150.62,
@@ -3629,7 +4057,7 @@
           },
           "source": "pymupdf_text",
           "id": 4,
-          "order": 4,
+          "order": 6,
           "classification": {
             "type": "text",
             "method": "default",
@@ -3712,7 +4140,7 @@
           },
           "source": "pymupdf_text",
           "id": 5,
-          "order": 5,
+          "order": 7,
           "classification": {
             "type": "table_caption",
             "method": "heuristic",
@@ -3720,9 +4148,7 @@
             "evidence": [
               "Matches table caption pattern: '^(table|таблица)\\s*\\d+'"
             ],
-            "linked_elements": [
-              9
-            ],
+            "linked_elements": [],
             "features": {
               "bbox": [
                 56.52,
@@ -3786,7 +4212,7 @@
           "font": null,
           "source": "pymupdf_image",
           "id": 6,
-          "order": 6,
+          "order": 8,
           "_raster_table_candidate": {
             "status": "pending_image_processing",
             "reason": "near_table_caption",
@@ -3841,7 +4267,7 @@
           },
           "source": "pymupdf_text",
           "id": 7,
-          "order": 7,
+          "order": 9,
           "classification": {
             "type": "text",
             "method": "default",
@@ -3909,7 +4335,7 @@
             542.0,
             528.98
           ],
-          "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии.  Пример в таблице 8.  Таблица 8 – Пример",
+          "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии. Пример в таблице 8. Таблица 8 – Пример",
           "fonts": [
             {
               "name": "ArialMT",
@@ -3936,7 +4362,7 @@
           ],
           "source": "pymupdf_text",
           "id": 8,
-          "order": 8,
+          "order": 10,
           "classification": {
             "type": "text",
             "method": "default",
@@ -3962,10 +4388,10 @@
               "y0_norm": 0.5688342368237129,
               "x1_norm": 0.9370677336140556,
               "y1_norm": 0.6434340523789324,
-              "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии.  Пример в таблице 8.  Таблица 8 – Пример",
-              "text_length": 113,
+              "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии. Пример в таблице 8. Таблица 8 – Пример",
+              "text_length": 111,
               "word_count": 15,
-              "char_density": 3.7951953525421422,
+              "char_density": 3.728023753382104,
               "font_count": 2,
               "primary_font_name": "ArialMT",
               "primary_font_size": 12.0,
@@ -3989,8 +4415,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.017699115044247787,
-              "special_char_ratio": 0.04424778761061947,
+              "digit_ratio": 0.018018018018018018,
+              "special_char_ratio": 0.04504504504504504,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -3999,10 +4425,10 @@
         {
           "type": "unknown",
           "bbox": [
-            56.64,
-            530.95,
-            538.66,
-            612.34
+            56.88,
+            531.19,
+            538.42,
+            612.1
           ],
           "text": null,
           "font": null,
@@ -4378,7 +4804,7 @@
           ],
           "source": "pymupdf_drawing",
           "id": 9,
-          "order": 9,
+          "order": 11,
           "_table_regions": [
             {
               "bbox": [
@@ -4400,15 +4826,13 @@
               "Overlaps with 1 detected table region(s)",
               "Drawing forms line grid: 24 lines, 36 intersections, coherence 0.75"
             ],
-            "linked_elements": [
-              5
-            ],
+            "linked_elements": [],
             "features": {
               "bbox": [
-                56.64,
-                530.95,
-                538.66,
-                612.34
+                56.88,
+                531.19,
+                538.42,
+                612.1
               ],
               "width": 482.02,
               "height": 81.38999999999999,
@@ -4421,7 +4845,13 @@
               "_line_intersections": 36,
               "_grid_coherence": 0.7543043317416753
             }
-          }
+          },
+          "source_bbox": [
+            56.64,
+            530.95,
+            538.66,
+            612.34
+          ]
         },
         {
           "type": "unknown",
@@ -4431,7 +4861,7 @@
             392.35,
             561.29
           ],
-          "text": "1б  1а  2  3",
+          "text": "1б 1а 2 3",
           "fonts": [
             {
               "name": "TimesNewRomanPS-BoldMT",
@@ -4446,7 +4876,7 @@
           },
           "source": "pymupdf_text",
           "id": 10,
-          "order": 10,
+          "order": 12,
           "classification": {
             "type": "text",
             "method": "default",
@@ -4472,10 +4902,10 @@
               "y0_norm": 0.6472777735130346,
               "x1_norm": 0.6783367625156361,
               "y1_norm": 0.6827348846076806,
-              "text": "1б  1а  2  3",
-              "text_length": 12,
+              "text": "1б 1а 2 3",
+              "text_length": 9,
               "word_count": 4,
-              "char_density": 1.2477307546759109,
+              "char_density": 0.9357980660069332,
               "font_count": 1,
               "primary_font_name": "TimesNewRomanPS-BoldMT",
               "primary_font_size": 12.0,
@@ -4499,7 +4929,7 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.3333333333333333,
+              "digit_ratio": 0.4444444444444444,
               "special_char_ratio": 0.0,
               "looks_like_page_number": false,
               "looks_like_running_header": false
@@ -4514,7 +4944,7 @@
             345.91,
             593.57
           ],
-          "text": "4     5а                                      5б",
+          "text": "4 5а 5б",
           "fonts": [
             {
               "name": "TimesNewRomanPS-BoldMT",
@@ -4529,7 +4959,7 @@
           },
           "source": "pymupdf_text",
           "id": 11,
-          "order": 11,
+          "order": 13,
           "classification": {
             "type": "text",
             "method": "default",
@@ -4555,10 +4985,10 @@
               "y0_norm": 0.6864326416480829,
               "x1_norm": 0.5980463094731329,
               "y1_norm": 0.721999225813004,
-              "text": "4     5а                                      5б",
-              "text_length": 48,
+              "text": "4 5а 5б",
+              "text_length": 7,
               "word_count": 3,
-              "char_density": 5.790634122209111,
+              "char_density": 0.8444674761554954,
               "font_count": 1,
               "primary_font_name": "TimesNewRomanPS-BoldMT",
               "primary_font_size": 12.0,
@@ -4582,7 +5012,7 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.0625,
+              "digit_ratio": 0.42857142857142855,
               "special_char_ratio": 0.0,
               "looks_like_page_number": false,
               "looks_like_running_header": false
@@ -4612,16 +5042,13 @@
           },
           "source": "pymupdf_text",
           "id": 12,
-          "order": 12,
+          "order": 14,
           "classification": {
-            "type": "heading_1",
-            "method": "heuristic",
-            "heuristic_score": 0.97,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Bold text",
-              "Short text appropriate for heading",
-              "Spacing separates block from surrounding text",
-              "Numbered heading pattern (depth 1)"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -4683,7 +5110,7 @@
             392.35,
             626.33
           ],
-          "text": "7  8  9",
+          "text": "7 8 9",
           "fonts": [
             {
               "name": "TimesNewRomanPS-BoldMT",
@@ -4698,7 +5125,7 @@
           },
           "source": "pymupdf_text",
           "id": 13,
-          "order": 13,
+          "order": 15,
           "classification": {
             "type": "text",
             "method": "default",
@@ -4724,10 +5151,10 @@
               "y0_norm": 0.7256969828534062,
               "x1_norm": 0.6783367625156361,
               "y1_norm": 0.7618474233931277,
-              "text": "7  8  9",
-              "text_length": 7,
+              "text": "7 8 9",
+              "text_length": 5,
               "word_count": 3,
-              "char_density": 0.7013418352528785,
+              "char_density": 0.500958453752056,
               "font_count": 1,
               "primary_font_name": "TimesNewRomanPS-BoldMT",
               "primary_font_size": 12.0,
@@ -4751,7 +5178,7 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.42857142857142855,
+              "digit_ratio": 0.6,
               "special_char_ratio": 0.0,
               "looks_like_page_number": false,
               "looks_like_running_header": false
@@ -4793,7 +5220,7 @@
           ],
           "source": "pymupdf_text",
           "id": 14,
-          "order": 14,
+          "order": 16,
           "classification": {
             "type": "text",
             "method": "default",
@@ -4876,15 +5303,15 @@
           },
           "source": "pymupdf_text",
           "id": 15,
-          "order": 15,
+          "order": 17,
           "classification": {
-            "type": "heading_1",
+            "type": "page_number",
             "method": "heuristic",
-            "heuristic_score": 0.68,
+            "heuristic_score": 0.8999999999999999,
             "evidence": [
-              "Short text appropriate for heading",
-              "Positioned at left margin or center",
-              "Numbered heading pattern (depth 1)"
+              "Position in top/bottom margin",
+              "Short text with high digit ratio",
+              "Text is pure digits"
             ],
             "linked_elements": [],
             "features": {
@@ -5341,7 +5768,7 @@
             351.31,
             309.36
           ],
-          "text": "a = np.zeros((3, 4), dtype=np.int)    print(a)  [[0 0 0 0]  [0 0 0 0]  [0 0 0 0]]",
+          "text": "a = np.zeros((3, 4), dtype=np.int) print(a) [[0 0 0 0] [0 0 0 0] [0 0 0 0]]",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -5405,10 +5832,10 @@
               "y0_norm": 0.2755923725802387,
               "x1_norm": 0.6073824086641215,
               "y1_norm": 0.3762954335588236,
-              "text": "a = np.zeros((3, 4), dtype=np.int)    print(a)  [[0 0 0 0]  [0 0 0 0]  [0 0 0 0]]",
-              "text_length": 81,
+              "text": "a = np.zeros((3, 4), dtype=np.int) print(a) [[0 0 0 0] [0 0 0 0] [0 0 0 0]]",
+              "text_length": 75,
               "word_count": 18,
-              "char_density": 3.318901697085963,
+              "char_density": 3.0730571269314475,
               "font_count": 3,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -5432,8 +5859,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.1728395061728395,
-              "special_char_ratio": 0.24691358024691357,
+              "digit_ratio": 0.18666666666666668,
+              "special_char_ratio": 0.26666666666666666,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -5447,7 +5874,7 @@
             545.65,
             407.21
           ],
-          "text": "Функция  np.ones(m,n)  генерирует  массив  из единиц размера m*n.  b = np.ones((2, 3, 4))  # Генерирует  массив из 1, в котором 2  массива по 3 строки и 4 столбца  print(b)  [[[1., 1., 1., 1.],     [1., 1., 1., 1.],     [1., 1., 1., 1.]],",
+          "text": "Функция  np.ones(m,n)  генерирует  массив  из единиц размера m*n. b = np.ones((2, 3, 4))  # Генерирует  массив из 1, в котором 2 массива по 3 строки и 4 столбца print(b) [[[1., 1., 1., 1.], [1., 1., 1., 1.], [1., 1., 1., 1.]],",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -5510,10 +5937,10 @@
               "y0_norm": 0.3763075972332986,
               "x1_norm": 0.9433782451042609,
               "y1_norm": 0.4953169882967693,
-              "text": "Функция  np.ones(m,n)  генерирует  массив  из единиц размера m*n.  b = np.ones((2, 3, 4))  # Генерирует  массив из 1, в котором 2  массива по 3 строки и 4 столбца  print(b)  [[[1., 1., 1., 1.],     [1., 1., 1., 1.],     [1., 1., 1., 1.]],",
-              "text_length": 238,
+              "text": "Функция  np.ones(m,n)  генерирует  массив  из единиц размера m*n. b = np.ones((2, 3, 4))  # Генерирует  массив из 1, в котором 2 массива по 3 строки и 4 столбца print(b) [[[1., 1., 1., 1.], [1., 1., 1., 1.], [1., 1., 1., 1.]],",
+              "text_length": 226,
               "word_count": 41,
-              "char_density": 5.279070568432753,
+              "char_density": 5.0128989431336235,
               "font_count": 3,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -5537,8 +5964,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.07983193277310924,
-              "special_char_ratio": 0.21428571428571427,
+              "digit_ratio": 0.084070796460177,
+              "special_char_ratio": 0.22566371681415928,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -5635,7 +6062,7 @@
             541.64,
             485.06
           ],
-          "text": "Модуль  numpy  содержит методы для решения некоторых задач линейной алгебры.   1.   Определитель матрицы . С помощью функции  np.linalg.det(M)  можно  посчитать определитель матрицы:",
+          "text": "Модуль  numpy  содержит методы для решения некоторых задач линейной алгебры. 1.   Определитель матрицы . С помощью функции  np.linalg.det(M)  можно посчитать определитель матрицы:",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -5708,10 +6135,10 @@
               "y0_norm": 0.5375127750505694,
               "x1_norm": 0.936445327001323,
               "y1_norm": 0.5900111940847006,
-              "text": "Модуль  numpy  содержит методы для решения некоторых задач линейной алгебры.   1.   Определитель матрицы . С помощью функции  np.linalg.det(M)  можно  посчитать определитель матрицы:",
-              "text_length": 182,
+              "text": "Модуль  numpy  содержит методы для решения некоторых задач линейной алгебры. 1.   Определитель матрицы . С помощью функции  np.linalg.det(M)  можно посчитать определитель матрицы:",
+              "text_length": 179,
               "word_count": 22,
-              "char_density": 8.694572102844363,
+              "char_density": 8.551254980270004,
               "font_count": 4,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
@@ -5735,8 +6162,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.005494505494505495,
-              "special_char_ratio": 0.04395604395604396,
+              "digit_ratio": 0.00558659217877095,
+              "special_char_ratio": 0.0446927374301676,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -5750,7 +6177,7 @@
             499.9,
             586.85
           ],
-          "text": "M = np.array([[4, 2], [3, 7]])  print(M)  [[4 2]   [3 7]]  print(np.linalg.det(M))  22.000000000000004  Решение систем линейных алгебраических уравнений. Рассмотрим на примере:",
+          "text": "M = np.array([[4, 2], [3, 7]]) print(M) [[4 2] [3 7]] print(np.linalg.det(M)) 22.000000000000004 Решение систем линейных алгебраических уравнений. Рассмотрим на примере:",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -5814,10 +6241,10 @@
               "y0_norm": 0.5935264960079777,
               "x1_norm": 0.8642807380694952,
               "y1_norm": 0.7138252365657992,
-              "text": "M = np.array([[4, 2], [3, 7]])  print(M)  [[4 2]   [3 7]]  print(np.linalg.det(M))  22.000000000000004  Решение систем линейных алгебраических уравнений. Рассмотрим на примере:",
-              "text_length": 176,
+              "text": "M = np.array([[4, 2], [3, 7]]) print(M) [[4 2] [3 7]] print(np.linalg.det(M)) 22.000000000000004 Решение систем линейных алгебраических уравнений. Рассмотрим на примере:",
+              "text_length": 169,
               "word_count": 21,
-              "char_density": 4.2877200477418125,
+              "char_density": 4.117185727661172,
               "font_count": 3,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -5841,8 +6268,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.14204545454545456,
-              "special_char_ratio": 0.17045454545454544,
+              "digit_ratio": 0.14792899408284024,
+              "special_char_ratio": 0.17751479289940827,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -6379,7 +6806,7 @@
             351.43,
             733.42
           ],
-          "text": "V = np.array([  # Свободные члены      1,      3])  res = np.linalg.solve(M, V)  print(f'X = {res[0]}; Y = {res[1]}')  X = 1.0; Y = -0.2",
+          "text": "V = np.array([  # Свободные члены 1, 3]) res = np.linalg.solve(M, V) print(f'X = {res[0]}; Y = {res[1]}') X = 1.0; Y = -0.2",
           "fonts": [
             {
               "name": "CourierNewPSMT",
@@ -6433,10 +6860,10 @@
               "y0_norm": 0.79090644171392,
               "x1_norm": 0.6075898775350325,
               "y1_norm": 0.89210821334598,
-              "text": "V = np.array([  # Свободные члены      1,      3])  res = np.linalg.solve(M, V)  print(f'X = {res[0]}; Y = {res[1]}')  X = 1.0; Y = -0.2",
-              "text_length": 136,
+              "text": "V = np.array([  # Свободные члены 1, 3]) res = np.linalg.solve(M, V) print(f'X = {res[0]}; Y = {res[1]}') X = 1.0; Y = -0.2",
+              "text_length": 123,
               "word_count": 24,
-              "char_density": 6.132030553383299,
+              "char_density": 5.5458805740157775,
               "font_count": 2,
               "primary_font_name": "CourierNewPSMT",
               "primary_font_size": 12.0,
@@ -6460,8 +6887,8 @@
               "has_formula_pattern": true,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.058823529411764705,
-              "special_char_ratio": 0.25735294117647056,
+              "digit_ratio": 0.06504065040650407,
+              "special_char_ratio": 0.2845528455284553,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -6492,14 +6919,13 @@
           "id": 17,
           "order": 17,
           "classification": {
-            "type": "heading_1",
+            "type": "page_number",
             "method": "heuristic",
-            "heuristic_score": 0.7999999999999999,
+            "heuristic_score": 0.8999999999999999,
             "evidence": [
-              "Short text appropriate for heading",
-              "Positioned at left margin or center",
-              "Spacing separates block from surrounding text",
-              "Numbered heading pattern (depth 1)"
+              "Position in top/bottom margin",
+              "Short text with high digit ratio",
+              "Text is pure digits"
             ],
             "linked_elements": [],
             "features": {

@@ -26,6 +26,162 @@ class TableDetectionTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.doc.close()
 
+    def test_page7_caption_is_line_bounded(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[6])
+        captions = [e for e in elements if (e.get("text") or "").startswith("Таблица 3")]
+        self.assertEqual(len(captions), 1)
+        caption = captions[0]
+        self.assertEqual(caption["text"], "Таблица 3 Методы списков")
+        self.assertNotIn("l.append", caption["text"])
+        self.assertLessEqual(caption["bbox"][3], 666.53)
+        self.assertEqual(caption["source_element_id"], 8)
+        self.assertEqual(caption["source_bbox"], [119.18, 639.21, 537.46, 745.27])
+
+    def test_page8_continuation_caption_is_separate(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[7])
+        caption = next(e for e in elements if (e.get("text") or "").startswith("Продолжение таблицы 3"))
+        self.assertEqual(caption["text"], "Продолжение таблицы 3")
+        self.assertNotIn("l.index", caption["text"])
+        table_bbox = list(self.doc[7].find_tables().tables[0].bbox)
+        self.assertLess(caption["bbox"][3], table_bbox[1])
+
+    def test_page10_mixed_caption_block_splits_in_reading_order(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[9])
+        split = [e for e in elements if e.get("source_element_id") == 2]
+        self.assertEqual([e["text"] for e in split], [
+            "Рис. 7.",
+            "В таблицах 6 и 7 перечислены флаги.",
+            "Таблица 6 – Флаги 1",
+        ])
+        self.assertEqual([e["order"] for e in split], sorted(e["order"] for e in split))
+        self.assertEqual(split[0]["bbox"], [280.85, 158.05, 320.35, 171.33])
+        self.assertEqual(split[1]["bbox"], [56.52, 174.25, 262.97, 187.53])
+        self.assertEqual(split[2]["bbox"], [56.52, 190.09, 171.5, 203.37])
+
+    def test_ordinary_multiline_block_remains_intact(self):
+        block = {
+            "bbox": [10, 20, 100, 50],
+            "lines": [
+                {"bbox": [10, 20, 100, 30], "spans": [{"text": "Обычный первый абзац", "font": "F", "size": 10, "flags": 0}]},
+                {"bbox": [10, 35, 95, 50], "spans": [{"text": "Обычный второй абзац", "font": "F", "size": 10, "flags": 0}]},
+            ],
+        }
+        elements = LayoutExtractor._expand_text_block(block, 0)
+        self.assertEqual(len(elements), 1)
+        self.assertIn("Обычный первый абзац", elements[0]["text"])
+        self.assertIn("Обычный второй абзац", elements[0]["text"])
+
+    def test_single_word_table_heading_is_not_caption_title(self):
+        block = {
+            "bbox": [0, 0, 200, 60],
+            "lines": [
+                {"bbox": [140, 0, 200, 12], "spans": [{"text": "Таблица 12", "size": 12, "flags": 0}]},
+                {"bbox": [10, 16, 55, 28], "spans": [{"text": "Метод", "size": 12, "flags": 16}]},
+                {"bbox": [10, 32, 120, 44], "spans": [{"text": "Описание", "size": 12, "flags": 0}]},
+            ],
+        }
+        groups = LayoutExtractor._semantic_line_groups(block)
+        self.assertEqual([" ".join(LayoutExtractor._line_text(line) for line in group) for group in groups], [
+            "Таблица 12", "Метод Описание"
+        ])
+
+    def test_multiword_table_row_is_not_caption_title_without_style_geometry(self):
+        block = {
+            "bbox": [0, 0, 240, 70],
+            "lines": [
+                {"bbox": [150, 0, 220, 12], "spans": [{"text": "Таблица 14", "size": 12, "flags": 0}]},
+                {"bbox": [10, 16, 130, 28], "spans": [{"text": "Описание метода", "size": 12, "flags": 16}]},
+                {"bbox": [12, 32, 140, 44], "spans": [{"text": "Параметр значения", "size": 12, "flags": 16}]},
+            ],
+        }
+        groups = LayoutExtractor._semantic_line_groups(block)
+        self.assertEqual([" ".join(LayoutExtractor._line_text(line) for line in group) for group in groups], [
+            "Таблица 14", "Описание метода Параметр значения"
+        ])
+
+    def test_continuation_caption_stays_separate_without_punctuation(self):
+        block = {
+            "bbox": [0, 0, 240, 70],
+            "lines": [
+                {"bbox": [120, 0, 230, 12], "spans": [{"text": "Продолжение таблицы 3", "size": 12, "flags": 0}]},
+                {"bbox": [10, 16, 180, 28], "spans": [{"text": "Описание метода списка", "size": 12, "flags": 0}]},
+                {"bbox": [10, 32, 180, 44], "spans": [{"text": "Параметр значения", "size": 12, "flags": 0}]},
+            ],
+        }
+        groups = LayoutExtractor._semantic_line_groups(block)
+        self.assertEqual([" ".join(LayoutExtractor._line_text(line) for line in group) for group in groups], [
+            "Продолжение таблицы 3", "Описание метода списка Параметр значения"
+        ])
+
+    def test_english_continuation_caption_stays_separate(self):
+        block = {
+            "bbox": [0, 0, 240, 70],
+            "lines": [
+                {"bbox": [120, 0, 230, 12], "spans": [{"text": "Continuation of table 3", "size": 12, "flags": 0}]},
+                {"bbox": [10, 16, 180, 28], "spans": [{"text": "Description of method", "size": 12, "flags": 0}]},
+            ],
+        }
+        groups = LayoutExtractor._semantic_line_groups(block)
+        self.assertEqual([" ".join(LayoutExtractor._line_text(line) for line in group) for group in groups], [
+            "Continuation of table 3", "Description of method"
+        ])
+
+    def test_single_word_caption_requires_strong_evidence(self):
+        block = {
+            "bbox": [0, 0, 200, 70],
+            "lines": [
+                {"bbox": [150, 0, 200, 12], "spans": [{"text": "Таблица 13", "size": 12, "flags": 0}]},
+                {"bbox": [96, 20, 104, 34], "spans": [{"text": "Сводка", "size": 14, "flags": 16}]},
+                {"bbox": [10, 40, 180, 52], "spans": [{"text": "Данные таблицы", "size": 12, "flags": 0}]},
+            ],
+        }
+        groups = LayoutExtractor._semantic_line_groups(block)
+        self.assertEqual([" ".join(LayoutExtractor._line_text(line) for line in group) for group in groups], [
+            "Таблица 13 Сводка", "Данные таблицы"
+        ])
+
+    def test_mixed_markers_keep_intervening_ordinary_lines_together(self):
+        block = {
+            "bbox": [0, 0, 300, 80],
+            "lines": [
+                {"bbox": [0, 0, 50, 12], "spans": [{"text": "Рис. 8.", "size": 12, "flags": 0}]},
+                {"bbox": [0, 16, 220, 28], "spans": [{"text": "Первое описание рисунка.", "size": 12, "flags": 0}]},
+                {"bbox": [0, 32, 220, 44], "spans": [{"text": "Второе описание рисунка.", "size": 12, "flags": 0}]},
+                {"bbox": [0, 48, 130, 60], "spans": [{"text": "Таблица 9 – Пример", "size": 12, "flags": 16}]},
+            ],
+        }
+        groups = LayoutExtractor._semantic_line_groups(block)
+        self.assertEqual([" ".join(LayoutExtractor._line_text(line) for line in group) for group in groups], [
+            "Рис. 8.", "Первое описание рисунка. Второе описание рисунка.", "Таблица 9 – Пример"
+        ])
+
+    def test_split_ids_are_deterministic_unique_and_provenance_preserved(self):
+        first = LayoutExtractor.extract_page_data(self.doc[9])
+        second = LayoutExtractor.extract_page_data(self.doc[9])
+        first_ids = [e["id"] for e in first if e.get("source_element_id") == 2]
+        second_ids = [e["id"] for e in second if e.get("source_element_id") == 2]
+        self.assertEqual(first_ids, second_ids)
+        self.assertEqual(len(first_ids), len(set(first_ids)))
+        self.assertTrue(all(e["source"] == "pymupdf_text" for e in first if e.get("source_element_id") == 2))
+        self.assertTrue(all(e["source_bbox"] == [56.52, 158.05, 320.35, 203.37] for e in first if e.get("source_element_id") == 2))
+
+    def test_split_text_is_not_lost_or_duplicated(self):
+        page = self.doc[9]
+        elements = LayoutExtractor.extract_page_data(page)
+        split = [e for e in elements if e.get("source_element_id") == 2]
+        self.assertEqual(" ".join(e["text"] for e in split), " ".join([
+            "Рис. 7.",
+            "В таблицах 6 и 7 перечислены флаги.",
+            "Таблица 6 – Флаги 1",
+        ]))
+
+    def test_split_ids_are_unique_across_affected_pages(self):
+        ids = []
+        for page_number in (7, 8, 10):
+            elements = LayoutExtractor.extract_page_data(self.doc[page_number - 1])
+            ids.extend(e["id"] for e in elements if e.get("source_element_id") is not None)
+        self.assertEqual(len(ids), len(set(ids)))
+
     def test_find_tables_detects_vector_tables(self):
         expected = {7: (1, 4, 2), 8: (1, 6, 2), 10: (1, 3, 3), 11: (0, 0, 0)}
         for page_number, (table_count, rows, cols) in expected.items():

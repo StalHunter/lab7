@@ -5,28 +5,28 @@
       "page": 7,
       "width": 578.4000244140625,
       "height": 822.1199951171875,
-      "text_elements": 10,
+      "text_elements": 11,
       "image_elements": 0,
       "drawing_clusters": 1,
-      "total_elements": 11
+      "total_elements": 12
     },
     {
       "page": 8,
       "width": 578.4000244140625,
       "height": 822.1199951171875,
-      "text_elements": 14,
+      "text_elements": 15,
       "image_elements": 1,
       "drawing_clusters": 1,
-      "total_elements": 16
+      "total_elements": 17
     },
     {
       "page": 10,
       "width": 578.4000244140625,
       "height": 822.1199951171875,
-      "text_elements": 12,
+      "text_elements": 14,
       "image_elements": 3,
       "drawing_clusters": 1,
-      "total_elements": 16
+      "total_elements": 18
     },
     {
       "page": 11,
