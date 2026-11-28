@@ -123,54 +123,115 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]]) -> None:
             }
 
 
+# Captions should be close to their target on the page.  Keep these values
+# named so document-specific tuning does not require changing the algorithm.
+MAX_CAPTION_VERTICAL_DISTANCE = 180.0
+MAX_CAPTION_HORIZONTAL_GAP = 120.0
+
+
+def _caption_target_bboxes(target: Dict[str, Any]) -> List[List[float]]:
+    """Return the bboxes that can represent a caption target."""
+    if target.get("classification", {}).get("type") == "table":
+        region_bboxes = []
+        for region in target.get("_table_regions", []) or []:
+            bbox = region.get("bbox") if isinstance(region, dict) else region
+            if bbox and len(bbox) >= 4:
+                region_bboxes.append(list(bbox[:4]))
+        if region_bboxes:
+            return region_bboxes
+
+    bbox = target.get("bbox", [0, 0, 0, 0])
+    return [list(bbox[:4])] if bbox and len(bbox) >= 4 else []
+
+
 def _link_captions(classified_elements: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Link captions to their associated tables/figures based on spatial proximity."""
-    # Separate elements by type
-    captions = [el for el in classified_elements if el.get("classification", {}).get("type") in ("table_caption", "figure_caption")]
-    tables = [el for el in classified_elements if el.get("classification", {}).get("type") == "table"]
-    figures = [el for el in classified_elements if el.get("classification", {}).get("type") == "figure"]
-    
+    """Link captions to plausible nearby tables or figures."""
+    captions = [
+        el for el in classified_elements
+        if el.get("classification", {}).get("type") in ("table_caption", "figure_caption")
+    ]
+    tables = [
+        el for el in classified_elements
+        if el.get("classification", {}).get("type") == "table"
+    ]
+    figures = [
+        el for el in classified_elements
+        if el.get("classification", {}).get("type") == "figure"
+    ]
+
     for caption in captions:
-        cap_clf = caption.get("classification", {})
+        cap_clf = caption.setdefault("classification", {})
         cap_type = cap_clf.get("type")
         cap_bbox = caption.get("bbox", [0, 0, 0, 0])
-        
-        # Find closest table or figure
-        targets = tables if cap_type == "table_caption" else figures
-        if not targets:
+        if len(cap_bbox) < 4:
             continue
-        
-        best_target = None
-        best_distance = float('inf')
-        
+
+        targets = tables if cap_type == "table_caption" else figures
+        candidates = []
+        cap_x0, cap_y0, cap_x1, cap_y1 = cap_bbox[:4]
+        cap_center_x = (cap_x0 + cap_x1) / 2
+        cap_center_y = (cap_y0 + cap_y1) / 2
+
         for target in targets:
-            tgt_bbox = target.get("bbox", [0, 0, 0, 0])
-            # Calculate vertical distance (captions usually above or below)
-            cap_center_y = (cap_bbox[1] + cap_bbox[3]) / 2
-            tgt_center_y = (tgt_bbox[1] + tgt_bbox[3]) / 2
-            vert_dist = abs(cap_center_y - tgt_center_y)
-            
-            # Check horizontal overlap
-            cap_x0, cap_x1 = cap_bbox[0], cap_bbox[2]
-            tgt_x0, tgt_x1 = tgt_bbox[0], tgt_bbox[2]
-            horiz_overlap = max(0, min(cap_x1, tgt_x1) - max(cap_x0, tgt_x0))
-            
-            # Prefer targets with horizontal overlap and close vertical distance
-            if horiz_overlap > 0 and vert_dist < best_distance:
-                best_distance = vert_dist
-                best_target = target
-            elif horiz_overlap == 0 and vert_dist < best_distance * 0.5:
-                # Allow non-overlapping if very close vertically
-                best_distance = vert_dist
-                best_target = target
-        
-        if best_target:
-            # Link caption to target
-            cap_clf["linked_elements"] = [best_target.get("id")]
-            # Also link target to caption
-            tgt_clf = best_target.get("classification", {})
-            tgt_clf["linked_elements"] = tgt_clf.get("linked_elements", []) + [caption.get("id")]
-    
+            target_id = target.get("id")
+            if target_id is None:
+                continue
+            for target_bbox in _caption_target_bboxes(target):
+                tgt_x0, tgt_y0, tgt_x1, tgt_y1 = target_bbox
+                tgt_center_x = (tgt_x0 + tgt_x1) / 2
+                tgt_center_y = (tgt_y0 + tgt_y1) / 2
+                vertical_gap = max(tgt_y0 - cap_y1, cap_y0 - tgt_y1, 0)
+                center_distance = abs(cap_center_y - tgt_center_y)
+                if (vertical_gap > MAX_CAPTION_VERTICAL_DISTANCE or
+                        center_distance > MAX_CAPTION_VERTICAL_DISTANCE):
+                    continue
+
+                horizontal_overlap = max(0, min(cap_x1, tgt_x1) - max(cap_x0, tgt_x0))
+                horizontal_gap = max(cap_x0 - tgt_x1, tgt_x0 - cap_x1, 0)
+                if horizontal_overlap <= 0 and horizontal_gap > MAX_CAPTION_HORIZONTAL_GAP:
+                    continue
+
+                # Alignment is measured by the distance between horizontal
+                # centers; overlap is preferred, while edge-near targets are
+                # allowed only when their horizontal gap is bounded.
+                alignment = abs(cap_center_x - tgt_center_x)
+                is_above = cap_y1 <= tgt_y0
+                direction_penalty = 0
+                if cap_type == "table_caption" and not is_above:
+                    direction_penalty = 1
+                candidates.append((
+                    0 if horizontal_overlap > 0 else 1,
+                    vertical_gap,
+                    horizontal_gap,
+                    alignment,
+                    direction_penalty,
+                    center_distance,
+                    target_id,
+                    target,
+                ))
+
+        if not candidates:
+            continue
+
+        candidates.sort(key=lambda item: item[:-1])
+        best_target = candidates[0][-1]
+        target_id = best_target.get("id")
+        caption_id = caption.get("id")
+        cap_links = cap_clf.get("linked_elements")
+        if not isinstance(cap_links, list):
+            cap_links = []
+            cap_clf["linked_elements"] = cap_links
+        if target_id not in cap_links:
+            cap_links.append(target_id)
+
+        target_clf = best_target.setdefault("classification", {})
+        target_links = target_clf.get("linked_elements")
+        if not isinstance(target_links, list):
+            target_links = []
+            target_clf["linked_elements"] = target_links
+        if caption_id is not None and caption_id not in target_links:
+            target_links.append(caption_id)
+
     return classified_elements
 
 

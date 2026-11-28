@@ -6,8 +6,76 @@ from classifier.features import (
     _count_segment_intersections,
     extract_drawing_features,
 )
-from classifier.pipeline import _assign_table_regions, classify_page
+from classifier.pipeline import _assign_table_regions, _link_captions, classify_page
 from classifier.rules import classify_heading, classify_page_number, classify_table
+
+
+class CaptionLinkingTests(unittest.TestCase):
+    @staticmethod
+    def _element(element_id, kind, bbox, links=None, regions=None):
+        element = {
+            "id": element_id,
+            "bbox": bbox,
+            "classification": {
+                "type": kind,
+                "linked_elements": list(links or []),
+            },
+        }
+        if regions is not None:
+            element["_table_regions"] = regions
+        return element
+
+    def test_table_caption_links_to_nearby_table(self):
+        caption = self._element("caption", "table_caption", [120, 80, 300, 100])
+        table = self._element("table", "table", [100, 120, 400, 300])
+        linked = _link_captions([caption, table])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["table"])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], ["caption"])
+
+    def test_figure_caption_links_to_nearby_figure(self):
+        caption = self._element("caption", "figure_caption", [120, 80, 300, 100])
+        figure = self._element("figure", "figure", [100, 120, 400, 300])
+        linked = _link_captions([caption, figure])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["figure"])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], ["caption"])
+
+    def test_caption_does_not_link_to_distant_target(self):
+        caption = self._element("caption", "table_caption", [120, 80, 300, 100])
+        table = self._element("table", "table", [100, 400, 400, 600])
+        linked = _link_captions([caption, table])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], [])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], [])
+
+    def test_caption_does_not_link_to_horizontally_unrelated_target(self):
+        caption = self._element("caption", "table_caption", [50, 80, 100, 100])
+        table = self._element("table", "table", [250, 110, 500, 300])
+        linked = _link_captions([caption, table])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], [])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], [])
+
+    def test_table_region_bbox_is_used_over_drawing_cluster_bbox(self):
+        caption = self._element("caption", "table_caption", [250, 260, 350, 280])
+        table = self._element(
+            "table", "table", [0, 0, 600, 1000],
+            regions=[{"bbox": [200, 300, 400, 380]}],
+        )
+        linked = _link_captions([caption, table])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["table"])
+
+    def test_caption_links_below_table(self):
+        table = self._element("table", "table", [100, 100, 400, 200])
+        caption = self._element("caption", "table_caption", [120, 220, 300, 240])
+        linked = _link_captions([table, caption])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], ["table"])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["caption"])
+
+    def test_bidirectional_links_do_not_duplicate_ids(self):
+        caption = self._element("caption", "table_caption", [120, 80, 300, 100], links=["table"])
+        table = self._element("table", "table", [100, 120, 400, 300], links=["caption"])
+        linked = _link_captions([caption, table])
+        linked = _link_captions(linked)
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["table"])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], ["caption"])
 
 
 class Stage1GeometryTests(unittest.TestCase):
