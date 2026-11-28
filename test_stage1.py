@@ -1,0 +1,106 @@
+"""Stage 1 P0 regression tests for geometry and heading classification."""
+
+import unittest
+
+from classifier.features import (
+    _count_segment_intersections,
+    extract_drawing_features,
+)
+from classifier.rules import classify_heading, classify_table
+
+
+class Stage1GeometryTests(unittest.TestCase):
+    def test_real_intersections_and_endpoints(self):
+        horizontal = [(0, 10, 10, 10), (0, 20, 10, 20)]
+        vertical = [(0, 10, 0, 20), (5, 10, 5, 20)]
+        self.assertEqual(_count_segment_intersections(horizontal, vertical), 4)
+
+    def test_disjoint_segments_are_not_intersections(self):
+        horizontal = [(0, 10, 4, 10)]
+        vertical = [(8, 0, 8, 20)]
+        self.assertEqual(_count_segment_intersections(horizontal, vertical), 0)
+
+    def test_unsorted_lines_have_stable_spacing(self):
+        element = {
+            "bbox": [0, 0, 100, 100],
+            "paths": [
+                {"rect": [0, 40, 100, 42]},
+                {"rect": [0, 0, 100, 2]},
+                {"rect": [0, 20, 100, 22]},
+                {"rect": [-1, 80, 1, 0]},
+                {"rect": [49, 80, 51, 0]},
+                {"rect": [99, 80, 101, 0]},
+            ],
+        }
+        features = extract_drawing_features(element, 200, 200)
+        self.assertEqual(features["_line_intersections"], 9)
+        self.assertAlmostEqual(features["_grid_coherence"], 1.0)
+
+    def test_geometry_features_are_consumed_by_table_classifier(self):
+        element = {"source": "pymupdf_drawing", "bbox": [0, 0, 100, 100]}
+        features = {
+            "_line_count": 6,
+            "_line_intersections": 9,
+            "_grid_coherence": 1.0,
+            "_rect_count": 0,
+        }
+        result = classify_table(features, element, [])
+        self.assertIsNotNone(result)
+        self.assertEqual(result.type, "table")
+
+    def test_decorative_axes_are_not_tables(self):
+        element = {"source": "pymupdf_drawing", "bbox": [0, 0, 100, 100]}
+        features = {
+            "_line_count": 2,
+            "_line_intersections": 1,
+            "_grid_coherence": 1.0,
+            "_rect_count": 0,
+        }
+        self.assertIsNone(classify_table(features, element, []))
+
+
+class Stage1HeadingTests(unittest.TestCase):
+    def _features(self, text, ratio, bold=True, percentile=0.8):
+        return {
+            "text": text,
+            "text_length": len(text),
+            "font_size_ratio": ratio,
+            "size_percentile": percentile,
+            "is_bold": bold,
+            "is_all_caps": text.isupper() and len(text) > 2,
+            "is_title_case": text.istitle(),
+            "x0_norm": 0.1,
+            "x_center_norm": 0.2,
+        }
+
+    def test_three_numbered_heading_levels(self):
+        for text, expected in (("1 Introduction", "heading_1"),
+                               ("1.2 Methods", "heading_2"),
+                               ("1.2.3 Details", "heading_3")):
+            with self.subTest(text=text):
+                result = classify_heading(self._features(text, 1.2), {"text": text})
+                self.assertIsNotNone(result)
+                self.assertEqual(result.type, expected)
+
+    def test_unnumbered_levels_use_multiple_signals(self):
+        cases = (("Overview", 1.8, 0.95, "heading_1"),
+                 ("Methods", 1.4, 0.85, "heading_2"),
+                 ("Details", 1.15, 0.7, "heading_3"))
+        for text, ratio, percentile, expected in cases:
+            with self.subTest(text=text):
+                result = classify_heading(
+                    self._features(text, ratio, True, percentile), {"text": text}
+                )
+                self.assertIsNotNone(result)
+                self.assertEqual(result.type, expected)
+
+    def test_ambiguous_heading_falls_back(self):
+        result = classify_heading(
+            self._features("A short sentence", 1.05, False, 0.5),
+            {"text": "A short sentence"},
+        )
+        self.assertIsNone(result)
+
+
+if __name__ == "__main__":
+    unittest.main()

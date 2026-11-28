@@ -21,3 +21,4 @@ packages/
 .DS_Store
 
 # Generated output (если не нужно хранить результаты)
+.zip

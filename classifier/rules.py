@@ -354,70 +354,110 @@ def classify_formula(features: Dict[str, Any], element: Dict[str, Any]) -> Optio
     return None
 
 
-def classify_heading(features: Dict[str, Any], element: Dict[str, Any], 
-                     doc_profile=None) -> Optional[ClassificationResult]:
-    """Classify as heading."""
+def classify_heading(features: Dict[str, Any], element: Dict[str, Any],
+                     doc_profile=None, page_elements: Optional[List[Dict[str, Any]]] = None
+                     ) -> Optional[ClassificationResult]:
+    """Classify a heading conservatively and assign one of three levels.
+
+    Numbering is the strongest level signal, while unnumbered headings require
+    corroborating typography and layout evidence.  Ambiguous text falls
+    through to the normal text classifier instead of receiving an invented
+    heading level.
+    """
+    import re
+
+    text = (features.get("text") or element.get("text") or "").strip()
+    text_length = len(text)
+    if not text or text_length > 200:
+        return None
+
     evidence = []
     score = 0.0
-    
-    # Check font size relative to body
-    font_size_ratio = features.get("font_size_ratio", 1.0)
-    if font_size_ratio > 1.3:
-        evidence.append(f"Font significantly larger than body ({font_size_ratio:.2f}x)")
-        score += 0.4
-    elif font_size_ratio > 1.1:
-        evidence.append(f"Font larger than body ({font_size_ratio:.2f}x)")
-        score += 0.2
-    
-    # Bold is strong indicator
-    if features.get("is_bold", False):
-        evidence.append("Bold text")
+    ratio = float(features.get("font_size_ratio", 1.0) or 1.0)
+    percentile = float(features.get("size_percentile", 0.5) or 0.5)
+    is_bold = bool(features.get("is_bold", False))
+
+    if ratio >= 1.3:
+        evidence.append(f"Font larger than body ({ratio:.2f}x)")
         score += 0.3
-    
-    # Short text typical for headings
-    text_length = features.get("text_length", 0)
-    if text_length < 100:
+    elif ratio >= 1.1:
+        evidence.append(f"Font slightly larger than body ({ratio:.2f}x)")
+        score += 0.15
+    if percentile >= 0.8:
+        evidence.append("High document font-size percentile")
+        score += 0.15
+    if is_bold:
+        evidence.append("Bold text")
+        score += 0.25
+    if text_length <= 100:
         evidence.append("Short text appropriate for heading")
         score += 0.1
-    elif text_length > 200:
-        return None  # Too long for heading
-    
-    # Check for numbering pattern (e.g., "1. Introduction", "1.2.3 Section", "7.1")
-    text = features.get("text", "").strip()
-    import re
-    if re.match(r'^\d+(\.\d+)*[\s\.]', text):
-        evidence.append("Numbered heading pattern")
-        score += 0.4  # Increased weight for numbered headings
-    
-    # Short numeric labels like "7.1", "1.2.3" are strong heading indicators
-    if re.match(r'^\d+(\.\d+)*\.?\s*$', text) and text_length < 20:
-        evidence.append("Short numeric section label")
-        score += 0.5  # Very strong indicator
-    
-    # All caps or title case
     if features.get("is_all_caps", False):
         evidence.append("ALL CAPS style")
-        score += 0.15
+        score += 0.1
     elif features.get("is_title_case", False):
         evidence.append("Title Case style")
-        score += 0.1
-    
-    # Position: headings often start near left margin or centered
+        score += 0.08
+
     x0_norm = features.get("x0_norm", 0)
     x_center_norm = features.get("x_center_norm", 0.5)
-    if x0_norm < 0.15 or (0.4 < x_center_norm < 0.6):
+    if x0_norm < 0.15 or 0.4 < x_center_norm < 0.6:
         evidence.append("Positioned at left margin or center")
-        score += 0.1
-    
-    if score >= 0.5:
-        return ClassificationResult(
-            type="heading",
-            method="heuristic",
-            heuristic_score=min(score, 1.0),
-            evidence=evidence,
-            linked_elements=[]
-        )
-    return None
+        score += 0.08
+
+    # A generous vertical gap around a short text block is useful evidence,
+    # but never sufficient on its own.
+    bbox = element.get("bbox", [0, 0, 0, 0])
+    own_height = max(1.0, bbox[3] - bbox[1])
+    if page_elements:
+        neighboring = [other for other in page_elements
+                       if other is not element and other.get("source") == "pymupdf_text"]
+        before = [bbox[1] - other.get("bbox", [0, 0, 0, 0])[3]
+                  for other in neighboring if other.get("bbox", [0, 0, 0, 0])[3] <= bbox[1]]
+        after = [other.get("bbox", [0, 0, 0, 0])[1] - bbox[3]
+                 for other in neighboring if other.get("bbox", [0, 0, 0, 0])[1] >= bbox[3]]
+        if (before and max(0.0, min(before)) > own_height * 0.8) or \
+                (after and max(0.0, min(after)) > own_height * 0.8):
+            evidence.append("Spacing separates block from surrounding text")
+            score += 0.12
+
+    numbering = re.match(r"^(\d+(?:\.\d+)*)(?:[.)]|\s+)", text)
+    standalone_number = re.match(r"^\d+(?:\.\d+)*\.?$", text)
+    if numbering or standalone_number:
+        token = (numbering.group(1) if numbering else standalone_number.group(0)).rstrip(".")
+        depth = len(token.split("."))
+        # A sequence of several independent numbers is usually a chart axis,
+        # legend, or extracted decorative label rather than a section heading.
+        if numbering and len(re.findall(r"\d+", text)) > depth:
+            return None
+        evidence.append(f"Numbered heading pattern (depth {depth})")
+        score += 0.35
+        if standalone_number:
+            score += 0.15
+        if score < 0.55:
+            return None
+        level = min(depth, 3)
+    else:
+        # Unnumbered levels require more than size alone.
+        if score < 0.55 or not (is_bold or features.get("is_all_caps", False)
+                                or features.get("is_title_case", False)):
+            return None
+        if (ratio >= 1.6 or percentile >= 0.9) and is_bold:
+            level = 1
+        elif ratio >= 1.3 and (is_bold or features.get("is_all_caps", False)):
+            level = 2
+        elif ratio >= 1.1 and (is_bold or features.get("is_title_case", False)):
+            level = 3
+        else:
+            return None
+
+    return ClassificationResult(
+        type=f"heading_{level}",
+        method="heuristic",
+        heuristic_score=min(score, 1.0),
+        evidence=evidence,
+        linked_elements=[]
+    )
 
 
 def classify_table(features: Dict[str, Any], element: Dict[str, Any], 
@@ -451,21 +491,24 @@ def classify_table(features: Dict[str, Any], element: Dict[str, Any],
     
     # Drawing-based: check for table-like line structures
     if element.get("source") == "pymupdf_drawing":
-        # Check for rectangular grid structure in drawings
-        rect_count = element.get("_rect_count", 0)
-        line_count = element.get("_line_count", 0)
-        line_intersections = element.get("_line_intersections", 0)
-        grid_coherence = element.get("_grid_coherence", 0.0)
-        
-        # Strong table: grid formed by lines (horizontal + vertical) with good coherence
+        # Geometry is extracted into features; do not require a duplicated copy
+        # on the raw layout element.  The element fallback preserves compatibility
+        # with callers that provide precomputed metadata.
+        rect_count = features.get("_rect_count", element.get("_rect_count", 0))
+        line_count = features.get("_line_count", element.get("_line_count", 0))
+        line_intersections = features.get("_line_intersections",
+                                          element.get("_line_intersections", 0))
+        grid_coherence = features.get("_grid_coherence",
+                                      element.get("_grid_coherence", 0.0))
+
+        # Require a real, coherent grid.  This rejects isolated chart axes and
+        # decorative segments which have few or no finite crossings.
         if line_count >= 4 and line_intersections >= 4 and grid_coherence > 0.5:
             evidence.append(f"Drawing forms line grid: {line_count} lines, {line_intersections} intersections, coherence {grid_coherence:.2f}")
             score += 0.6
-        # Moderate table: some rectangular structures
         elif rect_count >= 2 and grid_coherence > 0.3:
             evidence.append(f"Drawing has rectangular grid structures: {rect_count} rects, coherence {grid_coherence:.2f}")
             score += 0.3
-        # Weak table: basic rectangular structures
         elif rect_count >= 2:
             evidence.append(f"Drawing cluster has rectangular structures: {rect_count} rects")
             score += 0.2
@@ -590,7 +633,7 @@ def apply_classification_rules(features: Dict[str, Any], element: Dict[str, Any]
         if rule_name == "table_caption" or rule_name == "figure_caption" or rule_name == "running_header":
             result = rule_func(features, element, page_elements)
         elif rule_name == "heading":
-            result = rule_func(features, element, doc_profile)
+            result = rule_func(features, element, doc_profile, page_elements)
         elif rule_name == "table" or rule_name == "figure":
             result = rule_func(features, element, page_elements)
         else:

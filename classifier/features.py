@@ -137,50 +137,88 @@ def extract_drawing_features(element: Dict[str, Any], page_width: float, page_he
     features["x_center_norm"] = (x0 + x1) / (2 * page_width)
     features["y_center_norm"] = (y0 + y1) / (2 * page_height)
     
-    # Analyze drawing paths for table-like structures
+    # Analyze drawing paths for table-like structures.  Keep the geometry
+    # local to this function: only the derived scalar features are propagated
+    # to the classifier, avoiding a second copy of the same values on element.
     paths = element.get("paths", [])
     if paths:
         rect_count = 0
         line_count = 0
-        horizontal_lines = []
-        vertical_lines = []
-        
-        for p in paths:
-            rect = p.get("rect", [0, 0, 0, 0])
+        horizontal_segments = []
+        vertical_segments = []
+
+        for path in paths:
+            rect = path.get("rect", [0, 0, 0, 0])
             r_x0, r_y0, r_x1, r_y1 = rect
-            r_width = r_x1 - r_x0
-            r_height = r_y1 - r_y0
-            
-            # Check if it's a line (very thin rectangle) - use <= 2 for thickness
+            # PDF rectangles should be normalized, but normalizing here also
+            # makes synthetic and hand-built test paths deterministic.
+            left, right = sorted((float(r_x0), float(r_x1)))
+            top, bottom = sorted((float(r_y0), float(r_y1)))
+            r_width = right - left
+            r_height = bottom - top
+
             if r_width <= 2 and r_height > 5:
                 line_count += 1
-                vertical_lines.append((r_x0 + r_x1) / 2)
+                vertical_segments.append((left, top, right, bottom))
             elif r_height <= 2 and r_width > 5:
                 line_count += 1
-                horizontal_lines.append((r_y0 + r_y1) / 2)
+                horizontal_segments.append((left, top, right, bottom))
             elif r_width > 10 and r_height > 10:
                 rect_count += 1
-        
+
         features["_rect_count"] = rect_count
         features["_line_count"] = line_count
-        
-        # Calculate line intersections (grid coherence indicator)
-        intersections = len(horizontal_lines) * len(vertical_lines)
-        features["_line_intersections"] = intersections
-        
-        # Grid coherence: how regular is the grid?
-        if len(horizontal_lines) > 1 and len(vertical_lines) > 1:
-            h_spacing = [horizontal_lines[i+1] - horizontal_lines[i] for i in range(len(horizontal_lines)-1)]
-            v_spacing = [vertical_lines[i+1] - vertical_lines[i] for i in range(len(vertical_lines)-1)]
-            
-            # Check consistency of spacing
-            h_consistency = 1.0 - (max(h_spacing) - min(h_spacing)) / max(max(h_spacing), 1) if h_spacing else 0
-            v_consistency = 1.0 - (max(v_spacing) - min(v_spacing)) / max(max(v_spacing), 1) if v_spacing else 0
+
+        # Count only intersections whose finite segment extents cross.  The
+        # old Cartesian product over-counted disjoint decorative lines.
+        features["_line_intersections"] = _count_segment_intersections(
+            horizontal_segments, vertical_segments
+        )
+
+        horizontal_coords = sorted((segment[1] + segment[3]) / 2 for segment in horizontal_segments)
+        vertical_coords = sorted((segment[0] + segment[2]) / 2 for segment in vertical_segments)
+        h_spacing = _sorted_spacings(horizontal_coords)
+        v_spacing = _sorted_spacings(vertical_coords)
+        if h_spacing and v_spacing:
+            h_consistency = _spacing_consistency(h_spacing)
+            v_consistency = _spacing_consistency(v_spacing)
             features["_grid_coherence"] = (h_consistency + v_consistency) / 2
         else:
             features["_grid_coherence"] = 0.0
-    
+
     return features
+
+
+def _sorted_spacings(coordinates: List[float]) -> List[float]:
+    """Return positive gaps between sorted line coordinates."""
+    ordered = sorted(coordinates)
+    return [current - previous for previous, current in zip(ordered, ordered[1:])
+            if current - previous > 1e-6]
+
+
+def _spacing_consistency(spacings: List[float]) -> float:
+    """Return a conservative 0..1 regularity score for line spacing."""
+    if not spacings:
+        return 0.0
+    spread = max(spacings) - min(spacings)
+    return max(0.0, min(1.0, 1.0 - spread / max(max(spacings), 1.0)))
+
+
+def _count_segment_intersections(horizontal_segments: List[tuple],
+                                  vertical_segments: List[tuple],
+                                  tolerance: float = 0.75) -> int:
+    """Count finite horizontal/vertical segment crossings, including endpoints."""
+    intersections = 0
+    for hx0, hy0, hx1, hy1 in horizontal_segments:
+        h_left, h_right = sorted((hx0, hx1))
+        h_y = (hy0 + hy1) / 2
+        for vx0, vy0, vx1, vy1 in vertical_segments:
+            v_x = (vx0 + vx1) / 2
+            v_top, v_bottom = sorted((vy0, vy1))
+            if (h_left - tolerance <= v_x <= h_right + tolerance and
+                    v_top - tolerance <= h_y <= v_bottom + tolerance):
+                intersections += 1
+    return intersections
 
 
 def extract_image_features(element: Dict[str, Any], page_width: float, page_height: float) -> Dict[str, Any]:

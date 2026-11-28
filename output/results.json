@@ -1291,8 +1291,8 @@
               "y_center_norm": 0.8594244200316355,
               "_rect_count": 0,
               "_line_count": 22,
-              "_line_intersections": 120,
-              "_grid_coherence": -0.7301612455924886
+              "_line_intersections": 32,
+              "_grid_coherence": 0.49787778102555813
             }
           }
         },
@@ -1321,13 +1321,14 @@
           "id": 10,
           "order": 10,
           "classification": {
-            "type": "heading",
+            "type": "heading_1",
             "method": "heuristic",
-            "heuristic_score": 0.7,
+            "heuristic_score": 0.7999999999999999,
             "evidence": [
               "Short text appropriate for heading",
-              "Short numeric section label",
-              "Positioned at left margin or center"
+              "Positioned at left margin or center",
+              "Spacing separates block from surrounding text",
+              "Numbered heading pattern (depth 1)"
             ],
             "linked_elements": [],
             "features": {
@@ -2002,9 +2003,10 @@
           "classification": {
             "type": "table",
             "method": "heuristic",
-            "heuristic_score": 0.6,
+            "heuristic_score": 1.0,
             "evidence": [
-              "Overlaps with 1 detected table region(s)"
+              "Overlaps with 1 detected table region(s)",
+              "Drawing forms line grid: 32 lines, 48 intersections, coherence 0.73"
             ],
             "linked_elements": [
               0,
@@ -2025,8 +2027,8 @@
               "y_center_norm": 0.1418892627509593,
               "_rect_count": 0,
               "_line_count": 32,
-              "_line_intersections": 252,
-              "_grid_coherence": -0.9703479450918591
+              "_line_intersections": 48,
+              "_grid_coherence": 0.7337067237178132
             }
           }
         },
@@ -3279,13 +3281,14 @@
           "id": 15,
           "order": 15,
           "classification": {
-            "type": "heading",
+            "type": "heading_1",
             "method": "heuristic",
-            "heuristic_score": 0.7,
+            "heuristic_score": 0.7999999999999999,
             "evidence": [
               "Short text appropriate for heading",
-              "Short numeric section label",
-              "Positioned at left margin or center"
+              "Positioned at left margin or center",
+              "Spacing separates block from surrounding text",
+              "Numbered heading pattern (depth 1)"
             ],
             "linked_elements": [],
             "features": {
@@ -4392,9 +4395,10 @@
           "classification": {
             "type": "table",
             "method": "heuristic",
-            "heuristic_score": 0.6,
+            "heuristic_score": 1.0,
             "evidence": [
-              "Overlaps with 1 detected table region(s)"
+              "Overlaps with 1 detected table region(s)",
+              "Drawing forms line grid: 24 lines, 36 intersections, coherence 0.75"
             ],
             "linked_elements": [
               5
@@ -4414,8 +4418,8 @@
               "y_center_norm": 0.6953303695265506,
               "_rect_count": 2,
               "_line_count": 24,
-              "_line_intersections": 144,
-              "_grid_coherence": -1.4993772574417734
+              "_line_intersections": 36,
+              "_grid_coherence": 0.7543043317416753
             }
           }
         },
@@ -4444,13 +4448,11 @@
           "id": 10,
           "order": 10,
           "classification": {
-            "type": "heading",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Bold text",
-              "Short text appropriate for heading",
-              "Positioned at left margin or center"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -4529,14 +4531,11 @@
           "id": 11,
           "order": 11,
           "classification": {
-            "type": "heading",
-            "method": "heuristic",
-            "heuristic_score": 0.9,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Bold text",
-              "Short text appropriate for heading",
-              "Numbered heading pattern",
-              "Positioned at left margin or center"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -4615,13 +4614,14 @@
           "id": 12,
           "order": 12,
           "classification": {
-            "type": "heading",
+            "type": "heading_1",
             "method": "heuristic",
-            "heuristic_score": 0.9,
+            "heuristic_score": 0.97,
             "evidence": [
               "Bold text",
               "Short text appropriate for heading",
-              "Short numeric section label"
+              "Spacing separates block from surrounding text",
+              "Numbered heading pattern (depth 1)"
             ],
             "linked_elements": [],
             "features": {
@@ -4700,14 +4700,11 @@
           "id": 13,
           "order": 13,
           "classification": {
-            "type": "heading",
-            "method": "heuristic",
-            "heuristic_score": 0.9,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Bold text",
-              "Short text appropriate for heading",
-              "Numbered heading pattern",
-              "Positioned at left margin or center"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -4881,13 +4878,13 @@
           "id": 15,
           "order": 15,
           "classification": {
-            "type": "heading",
+            "type": "heading_1",
             "method": "heuristic",
-            "heuristic_score": 0.7,
+            "heuristic_score": 0.68,
             "evidence": [
               "Short text appropriate for heading",
-              "Short numeric section label",
-              "Positioned at left margin or center"
+              "Positioned at left margin or center",
+              "Numbered heading pattern (depth 1)"
             ],
             "linked_elements": [],
             "features": {
@@ -5278,13 +5275,11 @@
           "id": 4,
           "order": 4,
           "classification": {
-            "type": "heading",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Bold text",
-              "Short text appropriate for heading",
-              "Positioned at left margin or center"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -5574,13 +5569,11 @@
           "id": 7,
           "order": 7,
           "classification": {
-            "type": "heading",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Bold text",
-              "Short text appropriate for heading",
-              "Positioned at left margin or center"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -6070,12 +6063,11 @@
           "id": 12,
           "order": 12,
           "classification": {
-            "type": "heading",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Short text appropriate for heading",
-              "Numbered heading pattern"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -6500,13 +6492,14 @@
           "id": 17,
           "order": 17,
           "classification": {
-            "type": "heading",
+            "type": "heading_1",
             "method": "heuristic",
-            "heuristic_score": 0.7,
+            "heuristic_score": 0.7999999999999999,
             "evidence": [
               "Short text appropriate for heading",
-              "Short numeric section label",
-              "Positioned at left margin or center"
+              "Positioned at left margin or center",
+              "Spacing separates block from surrounding text",
+              "Numbered heading pattern (depth 1)"
             ],
             "linked_elements": [],
             "features": {

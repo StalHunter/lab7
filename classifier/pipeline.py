@@ -265,10 +265,12 @@ def classify_all_pages(doc, page_elements_by_page: Dict[int, List[Dict[str, Any]
     for page_idx, elements in page_elements_by_page.items():
         page = doc[page_idx]
         classified = classify_page(
-            elements, 
-            page.rect.width, 
+            elements,
+            page.rect.width,
             page.rect.height,
-            doc_profile=doc_profile
+            doc_profile=doc_profile,
+            page=page,
+            page_index=page_idx,
         )
         classified_by_page[page_idx] = classified
     
