@@ -66,6 +66,33 @@ def _assign_table_regions(elements: List[Dict[str, Any]], table_regions: List[Di
             representative.setdefault("_table_regions", []).append(region)
 
 
+def _canonical_table_bbox(element: Dict[str, Any]) -> Optional[List[float]]:
+    """Return a detected table bbox for a classified table element."""
+    regions = element.get("_table_regions", []) or []
+    bboxes = []
+    for region in regions:
+        bbox = region.get("bbox") if isinstance(region, dict) else region
+        if bbox and len(bbox) >= 4:
+            bboxes.append([float(value) for value in bbox[:4]])
+    if not bboxes:
+        return None
+    if len(bboxes) == 1:
+        return bboxes[0]
+
+    # A representative drawing can overlap more than one detected region.
+    # Choose the region with the greatest overlap deterministically; the full
+    # list remains available in _table_regions for provenance.
+    source_bbox = element.get("bbox", [0, 0, 0, 0])
+    return max(
+        bboxes,
+        key=lambda bbox: (
+            _bbox_intersection_area(source_bbox, bbox),
+            (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]),
+            tuple(-value for value in bbox),
+        ),
+    )
+
+
 def _mark_raster_table_candidates(elements: List[Dict[str, Any]]) -> None:
     """Mark likely table-containing images without classifying them as tables."""
     import re
@@ -289,6 +316,7 @@ def classify_page(page_elements: List[Dict[str, Any]], page_width: float, page_h
             "features": _serialize_features(features)
         }
         
+        _canonicalize_table_element(classified_element)
         classified_elements.append(classified_element)
     
     # Post-process: link captions to tables/figures
@@ -306,6 +334,24 @@ def _serialize_features(features: Dict[str, Any]) -> Dict[str, Any]:
         else:
             serializable[k] = str(v)
     return serializable
+
+
+def _canonicalize_table_element(element: Dict[str, Any]) -> None:
+    """Expose the detected table bbox while preserving source geometry."""
+    classification = element.get("classification", {})
+    if classification.get("type") != "table":
+        return
+    canonical_bbox = _canonical_table_bbox(element)
+    if canonical_bbox is None:
+        return
+
+    source_bbox = element.get("bbox")
+    if source_bbox is not None:
+        element["source_bbox"] = list(source_bbox[:4])
+    element["bbox"] = canonical_bbox
+    features = classification.get("features")
+    if isinstance(features, dict) and "bbox" in features:
+        features["bbox"] = list(canonical_bbox)
 
 
 def classify_all_pages(doc, page_elements_by_page: Dict[int, List[Dict[str, Any]]]) -> Dict[int, List[Dict[str, Any]]]:

@@ -6,7 +6,11 @@ from pathlib import Path
 import pymupdf
 
 from layout_extractor import LayoutExtractor
-from classifier.pipeline import classify_page
+from classifier.pipeline import (
+    _canonicalize_table_element,
+    _link_captions,
+    classify_page,
+)
 
 
 PDF_PATH = Path(__file__).with_name("my_book.pdf")
@@ -51,6 +55,61 @@ class TableDetectionTests(unittest.TestCase):
                 direct_bbox = list(self.doc[page_index].find_tables().tables[0].bbox)
                 for actual, expected in zip(regions[0]["bbox"], direct_bbox):
                     self.assertAlmostEqual(actual, expected, places=1)
+
+    def test_canonical_table_bbox_and_source_bbox_are_serialized(self):
+        page_index = 7 - 1
+        page = self.doc[page_index]
+        elements = LayoutExtractor.extract_page_data(page)
+        source_bboxes = {element["id"]: list(element["bbox"]) for element in elements}
+        classified = classify_page(
+            elements, page.rect.width, page.rect.height, doc=self.doc, page_index=page_index
+        )
+        table = next(element for element in classified
+                     if element["classification"]["type"] == "table")
+        detected_bbox = list(self.doc[page_index].find_tables().tables[0].bbox)
+        for actual, expected in zip(table["bbox"], detected_bbox):
+            self.assertAlmostEqual(actual, expected, places=1)
+        self.assertEqual(table["source_bbox"], source_bboxes[table["id"]])
+        self.assertEqual(table["classification"]["features"]["bbox"], table["bbox"])
+
+    def test_large_drawing_bbox_does_not_replace_precise_table_bbox(self):
+        element = {
+            "id": 99,
+            "bbox": [0, 0, 600, 800],
+            "_table_regions": [{"bbox": [100, 200, 300, 350]}],
+            "classification": {"type": "table", "features": {"bbox": [0, 0, 600, 800]}},
+        }
+        _canonicalize_table_element(element)
+        self.assertEqual(element["bbox"], [100.0, 200.0, 300.0, 350.0])
+        self.assertEqual(element["source_bbox"], [0, 0, 600, 800])
+        self.assertEqual(element["classification"]["features"]["bbox"], element["bbox"])
+
+    def test_non_table_bbox_is_preserved(self):
+        element = {
+            "id": 100,
+            "bbox": [10, 20, 30, 40],
+            "classification": {"type": "text", "features": {"bbox": [10, 20, 30, 40]}},
+        }
+        _canonicalize_table_element(element)
+        self.assertEqual(element["bbox"], [10, 20, 30, 40])
+        self.assertNotIn("source_bbox", element)
+
+    def test_caption_linking_uses_canonical_table_bbox(self):
+        caption = {
+            "id": "caption",
+            "bbox": [120, 80, 280, 100],
+            "classification": {"type": "table_caption", "linked_elements": []},
+        }
+        table = {
+            "id": "table",
+            "bbox": [0, 0, 600, 800],
+            "_table_regions": [{"bbox": [100, 120, 400, 300]}],
+            "classification": {"type": "table", "linked_elements": []},
+        }
+        _canonicalize_table_element(table)
+        linked = _link_captions([caption, table])
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["table"])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], ["caption"])
 
     def test_drawing_geometry_is_preserved(self):
         page = self.doc[7]
