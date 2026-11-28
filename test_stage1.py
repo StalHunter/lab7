@@ -6,6 +6,7 @@ from classifier.features import (
     _count_segment_intersections,
     extract_drawing_features,
 )
+from classifier.pipeline import _assign_table_regions, classify_page
 from classifier.rules import classify_heading, classify_table
 
 
@@ -100,6 +101,56 @@ class Stage1HeadingTests(unittest.TestCase):
             {"text": "A short sentence"},
         )
         self.assertIsNone(result)
+
+
+class Stage1ClassificationRegressionTests(unittest.TestCase):
+    @staticmethod
+    def _text_element(text, bbox, bold=False):
+        return {
+            "id": text,
+            "source": "pymupdf_text",
+            "bbox": bbox,
+            "text": text,
+            "fonts": [{"name": "Helvetica-Bold" if bold else "Helvetica",
+                       "size": 12, "flags": 16 if bold else 0}],
+        }
+
+    @staticmethod
+    def _classify(element, page_elements=None):
+        elements = page_elements if page_elements is not None else [element]
+        return classify_page(elements, 600, 800)[0]["classification"]["type"]
+
+    def test_bottom_margin_page_numbers_are_page_numbers(self):
+        for text in ("10", "11"):
+            with self.subTest(text=text):
+                element = self._text_element(text, [270, 760, 290, 775])
+                self.assertEqual(self._classify(element), "page_number")
+
+    def test_numbered_section_labels_are_not_page_numbers(self):
+        for text in ("1.2", "1.2.3"):
+            with self.subTest(text=text):
+                element = self._text_element(text, [60, 180, 120, 195], bold=True)
+                self.assertNotEqual(self._classify(element), "page_number")
+
+    def test_regular_content_number_is_not_page_number(self):
+        element = self._text_element("42", [60, 300, 80, 315])
+        self.assertNotEqual(self._classify(element), "page_number")
+
+    def test_numeric_element_inside_table_is_not_heading(self):
+        element = self._text_element("12", [110, 120, 135, 135], bold=True)
+        _assign_table_regions([element], [{"bbox": [100, 100, 300, 250]}])
+        self.assertNotEqual(self._classify(element), "heading")
+        self.assertFalse(self._classify(element).startswith("heading_"))
+
+    def test_heading_outside_table_is_preserved(self):
+        heading = self._text_element("1.2 Methods", [40, 160, 220, 180], bold=True)
+        _assign_table_regions([heading], [{"bbox": [300, 200, 500, 400]}])
+        self.assertEqual(self._classify(heading), "heading_2")
+
+    def test_heading_near_but_outside_table_is_preserved(self):
+        heading = self._text_element("1.2 Methods", [40, 180, 220, 200], bold=True)
+        _assign_table_regions([heading], [{"bbox": [230, 100, 500, 300]}])
+        self.assertEqual(self._classify(heading), "heading_2")
 
 
 if __name__ == "__main__":

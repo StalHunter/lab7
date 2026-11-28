@@ -33,15 +33,17 @@ def classify_page_number(features: Dict[str, Any], element: Dict[str, Any]) -> O
     
     text = features.get("text", "").strip()
     
-    # EXCLUDE short numeric section labels like "7.1", "1.2.3" - these are headings
+    # EXCLUDE hierarchical section labels like "7.1", "1.2.3" - these are headings.
+    # Plain integers remain eligible when the position signal identifies a page margin.
     import re
-    if re.match(r'^\d+(\.\d+)*\.?\s*$', text) and len(text) < 20:
-        # This is a section number, not a page number
+    if re.fullmatch(r'\d+(?:\.\d+)+\.?', text) and len(text) < 20:
         return None
     
     if text.isdigit():
-        evidence.append("Text is pure digits")
-        score += 0.2
+        # Digits alone are not sufficient evidence for a page number in body text.
+        if features.get("looks_like_page_number", False):
+            evidence.append("Text is pure digits")
+            score += 0.2
     elif text.lower().startswith(("page", "стр", "p.")):
         evidence.append("Text contains page indicator")
         score += 0.3
