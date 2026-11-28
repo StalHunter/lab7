@@ -6,12 +6,8 @@ from classifier.features import (
     _count_segment_intersections,
     extract_drawing_features,
 )
-<<<<<<< HEAD
 from classifier.pipeline import _assign_table_regions, classify_page
-from classifier.rules import classify_heading, classify_table
-=======
 from classifier.rules import classify_heading, classify_page_number, classify_table
->>>>>>> 26018ebcd8dad62baffe822b6104e5a69fd6a714
 
 
 class Stage1GeometryTests(unittest.TestCase):
@@ -163,6 +159,47 @@ class Stage1HeadingTests(unittest.TestCase):
         )
         self.assertIsNotNone(result)
         self.assertEqual(result.type, "heading_1")
+
+    def test_heading_immediately_outside_table_boundary_remains_heading(self):
+        table_drawing = {
+            "id": 1,
+            "source": "pymupdf_drawing",
+            "bbox": [50, 500, 540, 620],
+            "_table_regions": [{"bbox": [50, 500, 540, 620]}],
+        }
+        heading = {
+            "id": 2,
+            "source": "pymupdf_text",
+            "text": "3 Results",
+            "bbox": [50, 621, 200, 646],
+        }
+        result = classify_heading(
+            self._features("3 Results", 1.2),
+            heading,
+            page_elements=[table_drawing, heading],
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.type, "heading_1")
+
+    def test_non_numeric_text_inside_detected_table_is_not_heading(self):
+        table_drawing = {
+            "id": 1,
+            "source": "pymupdf_drawing",
+            "bbox": [50, 500, 540, 620],
+            "_table_regions": [{"bbox": [50, 500, 540, 620]}],
+        }
+        cell_text = {
+            "id": 2,
+            "source": "pymupdf_text",
+            "text": "Summary",
+            "bbox": [380, 560, 460, 580],
+        }
+        result = classify_heading(
+            self._features("Summary", 1.5, True, 0.9),
+            cell_text,
+            page_elements=[table_drawing, cell_text],
+        )
+        self.assertIsNone(result)
 
     def test_ambiguous_heading_falls_back(self):
         result = classify_heading(

@@ -373,6 +373,21 @@ def classify_heading(features: Dict[str, Any], element: Dict[str, Any],
     if not text or text_length > 200:
         return None
 
+    # A heading is suppressed only when its complete text bbox is inside an
+    # actual detected table region.  Merely being near a table, or crossing a
+    # table boundary, is not sufficient to reject the heading.
+    bbox = element.get("bbox", [0, 0, 0, 0])
+    if len(bbox) >= 4:
+        ex0, ey0, ex1, ey1 = bbox[:4]
+        for page_element in [*(page_elements or []), element]:
+            for region in page_element.get("_table_regions", []) or []:
+                region_bbox = region.get("bbox") if isinstance(region, dict) else region
+                if not region_bbox or len(region_bbox) < 4:
+                    continue
+                rx0, ry0, rx1, ry1 = region_bbox[:4]
+                if ex0 >= rx0 and ey0 >= ry0 and ex1 <= rx1 and ey1 <= ry1:
+                    return None
+
     evidence = []
     score = 0.0
     ratio = float(features.get("font_size_ratio", 1.0) or 1.0)
