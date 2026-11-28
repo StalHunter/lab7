@@ -6,7 +6,7 @@ from classifier.features import (
     _count_segment_intersections,
     extract_drawing_features,
 )
-from classifier.rules import classify_heading, classify_table
+from classifier.rules import classify_heading, classify_page_number, classify_table
 
 
 class Stage1GeometryTests(unittest.TestCase):
@@ -59,6 +59,30 @@ class Stage1GeometryTests(unittest.TestCase):
         self.assertIsNone(classify_table(features, element, []))
 
 
+class Stage1PageNumberTests(unittest.TestCase):
+    def test_integer_in_page_margin_is_page_number(self):
+        result = classify_page_number(
+            {"text": "10", "looks_like_page_number": True},
+            {"text": "10", "bbox": [56, 765, 70, 790]},
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.type, "page_number")
+
+    def test_dotted_section_number_is_not_page_number(self):
+        result = classify_page_number(
+            {"text": "1.2", "looks_like_page_number": True},
+            {"text": "1.2", "bbox": [56, 200, 80, 220]},
+        )
+        self.assertIsNone(result)
+
+    def test_integer_in_body_is_not_page_number_without_margin_signal(self):
+        result = classify_page_number(
+            {"text": "10", "looks_like_page_number": False},
+            {"text": "10", "bbox": [56, 200, 70, 220]},
+        )
+        self.assertIsNone(result)
+
+
 class Stage1HeadingTests(unittest.TestCase):
     def _features(self, text, ratio, bold=True, percentile=0.8):
         return {
@@ -93,6 +117,47 @@ class Stage1HeadingTests(unittest.TestCase):
                 )
                 self.assertIsNotNone(result)
                 self.assertEqual(result.type, expected)
+
+    def test_text_inside_detected_table_is_not_heading(self):
+        table_drawing = {
+            "id": 1,
+            "source": "pymupdf_drawing",
+            "bbox": [50, 500, 540, 620],
+            "_table_regions": [{"bbox": [50, 500, 540, 620]}],
+        }
+        cell_text = {
+            "id": 2,
+            "source": "pymupdf_text",
+            "text": "6",
+            "bbox": [380, 560, 395, 580],
+        }
+        result = classify_heading(
+            self._features("6", 1.5, True, 0.9),
+            cell_text,
+            page_elements=[table_drawing, cell_text],
+        )
+        self.assertIsNone(result)
+
+    def test_heading_outside_detected_table_remains_heading(self):
+        table_drawing = {
+            "id": 1,
+            "source": "pymupdf_drawing",
+            "bbox": [50, 500, 540, 620],
+            "_table_regions": [{"bbox": [50, 500, 540, 620]}],
+        }
+        heading = {
+            "id": 2,
+            "source": "pymupdf_text",
+            "text": "2 Methods",
+            "bbox": [50, 200, 200, 225],
+        }
+        result = classify_heading(
+            self._features("2 Methods", 1.2),
+            heading,
+            page_elements=[table_drawing, heading],
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.type, "heading_1")
 
     def test_ambiguous_heading_falls_back(self):
         result = classify_heading(
