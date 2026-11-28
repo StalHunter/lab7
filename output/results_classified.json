@@ -3369,14 +3369,118 @@
           "text": null,
           "font": null,
           "source": "pymupdf_image",
+          "xref": 92,
+          "image_metadata": {
+            "status": "available",
+            "xref": 92,
+            "pixel_width": 508,
+            "pixel_height": 240,
+            "format": "jpeg",
+            "colorspace": "DeviceRGB",
+            "bits_per_component": 8
+          },
+          "raster_geometry": {
+            "method": "pixel_projection",
+            "version": "raster-geometry-v2",
+            "status": "available",
+            "pixel_width": 508,
+            "pixel_height": 240,
+            "analysis_width": 508,
+            "analysis_height": 240,
+            "horizontal_line_count": 4,
+            "vertical_line_count": 3,
+            "row_band_count": 15,
+            "column_band_count": 19,
+            "repeated_row_boundaries": 15,
+            "repeated_column_boundaries": 19,
+            "line_row_consistency": 0.6609,
+            "band_row_consistency": 0.853,
+            "line_column_consistency": 0.7598,
+            "band_column_consistency": 0.5297,
+            "row_height_consistency": 0.6609,
+            "column_width_consistency": 0.5297,
+            "grid_coherence": 0.5881,
+            "rectangular_cell_structure": true,
+            "strong_grid_evidence": true,
+            "perspective_grid_signal": false,
+            "diagonal_hits": {
+              "positive": 0,
+              "negative": 0
+            },
+            "diagonal_signal": false,
+            "elongated_diagonal_structure": false,
+            "evidence": [
+              "horizontal_boundaries=15",
+              "vertical_boundaries=19",
+              "grid_coherence=0.588",
+              "row_consistency=0.661",
+              "column_consistency=0.530",
+              "no_perspective_grid_heuristic",
+              "no_strong_diagonal_structure"
+            ]
+          },
+          "image_placement_index": 0,
           "id": 13,
           "order": 14,
           "_raster_table_candidate": {
-            "status": "pending_image_processing",
-            "reason": "near_table_caption",
+            "status": "probable_raster_table",
             "caption_ids": [
               12
-            ]
+            ],
+            "image_metadata": {
+              "status": "available",
+              "xref": 92,
+              "pixel_width": 508,
+              "pixel_height": 240,
+              "format": "jpeg",
+              "colorspace": "DeviceRGB",
+              "bits_per_component": 8
+            },
+            "geometric_features": {
+              "method": "pixel_projection",
+              "version": "raster-geometry-v2",
+              "status": "available",
+              "pixel_width": 508,
+              "pixel_height": 240,
+              "analysis_width": 508,
+              "analysis_height": 240,
+              "horizontal_line_count": 4,
+              "vertical_line_count": 3,
+              "row_band_count": 15,
+              "column_band_count": 19,
+              "repeated_row_boundaries": 15,
+              "repeated_column_boundaries": 19,
+              "line_row_consistency": 0.6609,
+              "band_row_consistency": 0.853,
+              "line_column_consistency": 0.7598,
+              "band_column_consistency": 0.5297,
+              "row_height_consistency": 0.6609,
+              "column_width_consistency": 0.5297,
+              "grid_coherence": 0.5881,
+              "rectangular_cell_structure": true,
+              "strong_grid_evidence": true,
+              "perspective_grid_signal": false,
+              "diagonal_hits": {
+                "positive": 0,
+                "negative": 0
+              },
+              "diagonal_signal": false,
+              "elongated_diagonal_structure": false,
+              "evidence": [
+                "horizontal_boundaries=15",
+                "vertical_boundaries=19",
+                "grid_coherence=0.588",
+                "row_consistency=0.661",
+                "column_consistency=0.530",
+                "no_perspective_grid_heuristic",
+                "no_strong_diagonal_structure"
+              ]
+            },
+            "evidence": [
+              "table_caption_above_with_horizontal_alignment",
+              "repeated_rows_and_columns_with_coherent_grid"
+            ],
+            "analysis_method": "raster-geometry-v2"
           },
           "classification": {
             "type": "figure",
@@ -3671,8 +3775,118 @@
           "text": null,
           "font": null,
           "source": "pymupdf_image",
+          "xref": 103,
+          "image_metadata": {
+            "status": "available",
+            "xref": 103,
+            "pixel_width": 560,
+            "pixel_height": 167,
+            "format": "jpeg",
+            "colorspace": "DeviceRGB",
+            "bits_per_component": 8
+          },
+          "raster_geometry": {
+            "method": "pixel_projection",
+            "version": "raster-geometry-v2",
+            "status": "available",
+            "pixel_width": 560,
+            "pixel_height": 167,
+            "analysis_width": 560,
+            "analysis_height": 167,
+            "horizontal_line_count": 3,
+            "vertical_line_count": 4,
+            "row_band_count": 3,
+            "column_band_count": 3,
+            "repeated_row_boundaries": 3,
+            "repeated_column_boundaries": 4,
+            "line_row_consistency": 1.0,
+            "band_row_consistency": 0.9397,
+            "line_column_consistency": 0.9905,
+            "band_column_consistency": 0.7523,
+            "row_height_consistency": 0.9397,
+            "column_width_consistency": 0.7523,
+            "grid_coherence": 0.8356,
+            "rectangular_cell_structure": true,
+            "strong_grid_evidence": true,
+            "perspective_grid_signal": false,
+            "diagonal_hits": {
+              "positive": 0,
+              "negative": 0
+            },
+            "diagonal_signal": false,
+            "elongated_diagonal_structure": false,
+            "evidence": [
+              "horizontal_boundaries=3",
+              "vertical_boundaries=4",
+              "grid_coherence=0.836",
+              "row_consistency=0.940",
+              "column_consistency=0.752",
+              "no_perspective_grid_heuristic",
+              "no_strong_diagonal_structure"
+            ]
+          },
+          "image_placement_index": 0,
           "id": 1,
           "order": 1,
+          "_raster_table_candidate": {
+            "status": "ordinary_figure",
+            "caption_ids": [
+              "p10::2::split-1"
+            ],
+            "image_metadata": {
+              "status": "available",
+              "xref": 103,
+              "pixel_width": 560,
+              "pixel_height": 167,
+              "format": "jpeg",
+              "colorspace": "DeviceRGB",
+              "bits_per_component": 8
+            },
+            "geometric_features": {
+              "method": "pixel_projection",
+              "version": "raster-geometry-v2",
+              "status": "available",
+              "pixel_width": 560,
+              "pixel_height": 167,
+              "analysis_width": 560,
+              "analysis_height": 167,
+              "horizontal_line_count": 3,
+              "vertical_line_count": 4,
+              "row_band_count": 3,
+              "column_band_count": 3,
+              "repeated_row_boundaries": 3,
+              "repeated_column_boundaries": 4,
+              "line_row_consistency": 1.0,
+              "band_row_consistency": 0.9397,
+              "line_column_consistency": 0.9905,
+              "band_column_consistency": 0.7523,
+              "row_height_consistency": 0.9397,
+              "column_width_consistency": 0.7523,
+              "grid_coherence": 0.8356,
+              "rectangular_cell_structure": true,
+              "strong_grid_evidence": true,
+              "perspective_grid_signal": false,
+              "diagonal_hits": {
+                "positive": 0,
+                "negative": 0
+              },
+              "diagonal_signal": false,
+              "elongated_diagonal_structure": false,
+              "evidence": [
+                "horizontal_boundaries=3",
+                "vertical_boundaries=4",
+                "grid_coherence=0.836",
+                "row_consistency=0.940",
+                "column_consistency=0.752",
+                "no_perspective_grid_heuristic",
+                "no_strong_diagonal_structure"
+              ]
+            },
+            "evidence": [
+              "figure_caption_association"
+            ],
+            "analysis_method": "raster-geometry-v2"
+          },
           "classification": {
             "type": "figure",
             "method": "heuristic",
@@ -4001,14 +4215,118 @@
           "text": null,
           "font": null,
           "source": "pymupdf_image",
+          "xref": 104,
+          "image_metadata": {
+            "status": "available",
+            "xref": 104,
+            "pixel_width": 391,
+            "pixel_height": 116,
+            "format": "jpeg",
+            "colorspace": "DeviceRGB",
+            "bits_per_component": 8
+          },
+          "raster_geometry": {
+            "method": "pixel_projection",
+            "version": "raster-geometry-v2",
+            "status": "available",
+            "pixel_width": 391,
+            "pixel_height": 116,
+            "analysis_width": 391,
+            "analysis_height": 116,
+            "horizontal_line_count": 4,
+            "vertical_line_count": 1,
+            "row_band_count": 8,
+            "column_band_count": 6,
+            "repeated_row_boundaries": 8,
+            "repeated_column_boundaries": 6,
+            "line_row_consistency": 0.8231,
+            "band_row_consistency": 0.8875,
+            "line_column_consistency": 0.0,
+            "band_column_consistency": 0.5179,
+            "row_height_consistency": 0.8231,
+            "column_width_consistency": 0.5179,
+            "grid_coherence": 0.6358,
+            "rectangular_cell_structure": true,
+            "strong_grid_evidence": true,
+            "perspective_grid_signal": false,
+            "diagonal_hits": {
+              "positive": 0,
+              "negative": 0
+            },
+            "diagonal_signal": false,
+            "elongated_diagonal_structure": false,
+            "evidence": [
+              "horizontal_boundaries=8",
+              "vertical_boundaries=6",
+              "grid_coherence=0.636",
+              "row_consistency=0.823",
+              "column_consistency=0.518",
+              "no_perspective_grid_heuristic",
+              "no_strong_diagonal_structure"
+            ]
+          },
+          "image_placement_index": 0,
           "id": 3,
           "order": 5,
           "_raster_table_candidate": {
-            "status": "pending_image_processing",
-            "reason": "near_table_caption",
+            "status": "probable_raster_table",
             "caption_ids": [
               "p10::2::split-3"
-            ]
+            ],
+            "image_metadata": {
+              "status": "available",
+              "xref": 104,
+              "pixel_width": 391,
+              "pixel_height": 116,
+              "format": "jpeg",
+              "colorspace": "DeviceRGB",
+              "bits_per_component": 8
+            },
+            "geometric_features": {
+              "method": "pixel_projection",
+              "version": "raster-geometry-v2",
+              "status": "available",
+              "pixel_width": 391,
+              "pixel_height": 116,
+              "analysis_width": 391,
+              "analysis_height": 116,
+              "horizontal_line_count": 4,
+              "vertical_line_count": 1,
+              "row_band_count": 8,
+              "column_band_count": 6,
+              "repeated_row_boundaries": 8,
+              "repeated_column_boundaries": 6,
+              "line_row_consistency": 0.8231,
+              "band_row_consistency": 0.8875,
+              "line_column_consistency": 0.0,
+              "band_column_consistency": 0.5179,
+              "row_height_consistency": 0.8231,
+              "column_width_consistency": 0.5179,
+              "grid_coherence": 0.6358,
+              "rectangular_cell_structure": true,
+              "strong_grid_evidence": true,
+              "perspective_grid_signal": false,
+              "diagonal_hits": {
+                "positive": 0,
+                "negative": 0
+              },
+              "diagonal_signal": false,
+              "elongated_diagonal_structure": false,
+              "evidence": [
+                "horizontal_boundaries=8",
+                "vertical_boundaries=6",
+                "grid_coherence=0.636",
+                "row_consistency=0.823",
+                "column_consistency=0.518",
+                "no_perspective_grid_heuristic",
+                "no_strong_diagonal_structure"
+              ]
+            },
+            "evidence": [
+              "table_caption_above_with_horizontal_alignment",
+              "repeated_rows_and_columns_with_coherent_grid"
+            ],
+            "analysis_method": "raster-geometry-v2"
           },
           "classification": {
             "type": "figure",
@@ -4211,14 +4529,118 @@
           "text": null,
           "font": null,
           "source": "pymupdf_image",
+          "xref": 105,
+          "image_metadata": {
+            "status": "available",
+            "xref": 105,
+            "pixel_width": 585,
+            "pixel_height": 180,
+            "format": "jpeg",
+            "colorspace": "DeviceRGB",
+            "bits_per_component": 8
+          },
+          "raster_geometry": {
+            "method": "pixel_projection",
+            "version": "raster-geometry-v2",
+            "status": "available",
+            "pixel_width": 585,
+            "pixel_height": 180,
+            "analysis_width": 585,
+            "analysis_height": 180,
+            "horizontal_line_count": 3,
+            "vertical_line_count": 3,
+            "row_band_count": 9,
+            "column_band_count": 13,
+            "repeated_row_boundaries": 9,
+            "repeated_column_boundaries": 13,
+            "line_row_consistency": 1.0,
+            "band_row_consistency": 0.7301,
+            "line_column_consistency": 0.764,
+            "band_column_consistency": 0.3299,
+            "row_height_consistency": 0.7301,
+            "column_width_consistency": 0.3299,
+            "grid_coherence": 0.4544,
+            "rectangular_cell_structure": true,
+            "strong_grid_evidence": true,
+            "perspective_grid_signal": false,
+            "diagonal_hits": {
+              "positive": 0,
+              "negative": 0
+            },
+            "diagonal_signal": false,
+            "elongated_diagonal_structure": false,
+            "evidence": [
+              "horizontal_boundaries=9",
+              "vertical_boundaries=13",
+              "grid_coherence=0.454",
+              "row_consistency=0.730",
+              "column_consistency=0.330",
+              "no_perspective_grid_heuristic",
+              "no_strong_diagonal_structure"
+            ]
+          },
+          "image_placement_index": 0,
           "id": 6,
           "order": 8,
           "_raster_table_candidate": {
-            "status": "pending_image_processing",
-            "reason": "near_table_caption",
+            "status": "probable_raster_table",
             "caption_ids": [
               5
-            ]
+            ],
+            "image_metadata": {
+              "status": "available",
+              "xref": 105,
+              "pixel_width": 585,
+              "pixel_height": 180,
+              "format": "jpeg",
+              "colorspace": "DeviceRGB",
+              "bits_per_component": 8
+            },
+            "geometric_features": {
+              "method": "pixel_projection",
+              "version": "raster-geometry-v2",
+              "status": "available",
+              "pixel_width": 585,
+              "pixel_height": 180,
+              "analysis_width": 585,
+              "analysis_height": 180,
+              "horizontal_line_count": 3,
+              "vertical_line_count": 3,
+              "row_band_count": 9,
+              "column_band_count": 13,
+              "repeated_row_boundaries": 9,
+              "repeated_column_boundaries": 13,
+              "line_row_consistency": 1.0,
+              "band_row_consistency": 0.7301,
+              "line_column_consistency": 0.764,
+              "band_column_consistency": 0.3299,
+              "row_height_consistency": 0.7301,
+              "column_width_consistency": 0.3299,
+              "grid_coherence": 0.4544,
+              "rectangular_cell_structure": true,
+              "strong_grid_evidence": true,
+              "perspective_grid_signal": false,
+              "diagonal_hits": {
+                "positive": 0,
+                "negative": 0
+              },
+              "diagonal_signal": false,
+              "elongated_diagonal_structure": false,
+              "evidence": [
+                "horizontal_boundaries=9",
+                "vertical_boundaries=13",
+                "grid_coherence=0.454",
+                "row_consistency=0.730",
+                "column_consistency=0.330",
+                "no_perspective_grid_heuristic",
+                "no_strong_diagonal_structure"
+              ]
+            },
+            "evidence": [
+              "table_caption_above_with_horizontal_alignment",
+              "repeated_rows_and_columns_with_coherent_grid"
+            ],
+            "analysis_method": "raster-geometry-v2"
           },
           "classification": {
             "type": "figure",
@@ -5478,14 +5900,118 @@
           "text": null,
           "font": null,
           "source": "pymupdf_image",
+          "xref": 118,
+          "image_metadata": {
+            "status": "available",
+            "xref": 118,
+            "pixel_width": 400,
+            "pixel_height": 127,
+            "format": "jpeg",
+            "colorspace": "DeviceRGB",
+            "bits_per_component": 8
+          },
+          "raster_geometry": {
+            "method": "pixel_projection",
+            "version": "raster-geometry-v2",
+            "status": "available",
+            "pixel_width": 400,
+            "pixel_height": 127,
+            "analysis_width": 400,
+            "analysis_height": 127,
+            "horizontal_line_count": 2,
+            "vertical_line_count": 2,
+            "row_band_count": 4,
+            "column_band_count": 5,
+            "repeated_row_boundaries": 4,
+            "repeated_column_boundaries": 5,
+            "line_row_consistency": 0.0,
+            "band_row_consistency": 0.611,
+            "line_column_consistency": 0.0,
+            "band_column_consistency": 0.9931,
+            "row_height_consistency": 0.0,
+            "column_width_consistency": 0.0,
+            "grid_coherence": 0.0,
+            "rectangular_cell_structure": false,
+            "strong_grid_evidence": false,
+            "perspective_grid_signal": false,
+            "diagonal_hits": {
+              "positive": 0,
+              "negative": 0
+            },
+            "diagonal_signal": false,
+            "elongated_diagonal_structure": false,
+            "evidence": [
+              "horizontal_boundaries=4",
+              "vertical_boundaries=5",
+              "grid_coherence=0.000",
+              "row_consistency=0.000",
+              "column_consistency=0.000",
+              "no_perspective_grid_heuristic",
+              "no_strong_diagonal_structure"
+            ]
+          },
+          "image_placement_index": 0,
           "id": 1,
           "order": 1,
           "_raster_table_candidate": {
-            "status": "pending_image_processing",
-            "reason": "near_table_caption",
+            "status": "ambiguous_image",
             "caption_ids": [
               0
-            ]
+            ],
+            "image_metadata": {
+              "status": "available",
+              "xref": 118,
+              "pixel_width": 400,
+              "pixel_height": 127,
+              "format": "jpeg",
+              "colorspace": "DeviceRGB",
+              "bits_per_component": 8
+            },
+            "geometric_features": {
+              "method": "pixel_projection",
+              "version": "raster-geometry-v2",
+              "status": "available",
+              "pixel_width": 400,
+              "pixel_height": 127,
+              "analysis_width": 400,
+              "analysis_height": 127,
+              "horizontal_line_count": 2,
+              "vertical_line_count": 2,
+              "row_band_count": 4,
+              "column_band_count": 5,
+              "repeated_row_boundaries": 4,
+              "repeated_column_boundaries": 5,
+              "line_row_consistency": 0.0,
+              "band_row_consistency": 0.611,
+              "line_column_consistency": 0.0,
+              "band_column_consistency": 0.9931,
+              "row_height_consistency": 0.0,
+              "column_width_consistency": 0.0,
+              "grid_coherence": 0.0,
+              "rectangular_cell_structure": false,
+              "strong_grid_evidence": false,
+              "perspective_grid_signal": false,
+              "diagonal_hits": {
+                "positive": 0,
+                "negative": 0
+              },
+              "diagonal_signal": false,
+              "elongated_diagonal_structure": false,
+              "evidence": [
+                "horizontal_boundaries=4",
+                "vertical_boundaries=5",
+                "grid_coherence=0.000",
+                "row_consistency=0.000",
+                "column_consistency=0.000",
+                "no_perspective_grid_heuristic",
+                "no_strong_diagonal_structure"
+              ]
+            },
+            "evidence": [
+              "table_caption_above_with_horizontal_alignment",
+              "caption_associated_but_geometry_insufficient"
+            ],
+            "analysis_method": "raster-geometry-v2"
           },
           "classification": {
             "type": "figure",

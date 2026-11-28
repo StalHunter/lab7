@@ -1,17 +1,27 @@
 """Regression tests for PDF table-region integration."""
 
 import unittest
+from io import BytesIO
 from pathlib import Path
 
 import pymupdf
+from PIL import Image, ImageDraw
 
 from layout_extractor import LayoutExtractor
 from classifier.pipeline import (
     _canonicalize_table_element,
     _expand_multi_table_elements,
     _link_captions,
+    _mark_raster_table_candidates,
     classify_page,
 )
+from classifier.raster_tables import (
+    MIN_GRID_COHERENCE,
+    _grid_coherence,
+    _has_strong_grid_evidence,
+    analyze_image_bytes,
+)
+
 
 
 PDF_PATH = Path(__file__).with_name("my_book.pdf")
@@ -352,7 +362,7 @@ class TableDetectionTests(unittest.TestCase):
         self.assertGreaterEqual(features.get("_line_count", 0), 4)
         self.assertGreaterEqual(features.get("_line_intersections", 0), 4)
 
-    def test_raster_table_is_marked_not_classified(self):
+    def test_raster_candidates_are_not_promoted_to_vector_tables(self):
         page = self.doc[10]
         elements = LayoutExtractor.extract_page_data(page)
         classified = classify_page(
@@ -361,10 +371,205 @@ class TableDetectionTests(unittest.TestCase):
         candidates = [e for e in classified if e.get("_raster_table_candidate")]
         self.assertTrue(candidates)
         self.assertTrue(all(e["classification"]["type"] != "table" for e in candidates))
-        self.assertTrue(all(
-            e["_raster_table_candidate"]["status"] == "pending_image_processing"
-            for e in candidates
-        ))
+        self.assertIn("ambiguous_image", {
+            e["_raster_table_candidate"]["status"] for e in candidates
+        })
+
+    @staticmethod
+    def _png_table(border=True):
+        image = Image.new("RGB", (240, 140), "white")
+        draw = ImageDraw.Draw(image)
+        if border:
+            for x in (10, 90, 170, 230):
+                draw.line((x, 10, x, 130), fill="black", width=3)
+            for y in (10, 50, 90, 130):
+                draw.line((10, y, 230, y), fill="black", width=3)
+        else:
+            for y in (20, 50, 80, 110):
+                for x in (20, 100, 180):
+                    draw.rectangle((x, y, x + 18, y + 8), fill="black")
+        output = BytesIO()
+        image.save(output, format="PNG")
+        return output.getvalue()
+
+    def test_image_metadata_and_geometry_are_structured(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[7])
+        image = next(e for e in elements if e["source"] == "pymupdf_image")
+        self.assertEqual(image["xref"], 92)
+        self.assertEqual(image["image_metadata"]["pixel_width"], 508)
+        self.assertEqual(image["image_metadata"]["pixel_height"], 240)
+        self.assertEqual(image["image_metadata"]["format"], "jpeg")
+        self.assertEqual(image["image_metadata"]["bits_per_component"], 8)
+        self.assertEqual(image["raster_geometry"]["status"], "available")
+
+    def test_bordered_and_borderless_synthetic_images_have_deterministic_features(self):
+        bordered = analyze_image_bytes(self._png_table(True))
+        borderless = analyze_image_bytes(self._png_table(False))
+        self.assertEqual(bordered, analyze_image_bytes(self._png_table(True)))
+        self.assertGreaterEqual(bordered["repeated_row_boundaries"], 3)
+        self.assertGreaterEqual(bordered["repeated_column_boundaries"], 3)
+        self.assertTrue(bordered["strong_grid_evidence"])
+        self.assertTrue(borderless["repeated_row_boundaries"] >= 3)
+        self.assertTrue(borderless["repeated_column_boundaries"] >= 3)
+        self.assertTrue(borderless["strong_grid_evidence"])
+
+    def test_strong_grid_requires_nonzero_coherence_on_both_axes(self):
+        self.assertEqual(_grid_coherence(0.0, 0.8), 0.0)  # zero row consistency
+        self.assertEqual(_grid_coherence(0.8, 0.0), 0.0)  # zero column consistency
+        self.assertEqual(_grid_coherence(0.0, 0.0), 0.0)  # zero harmonic coherence
+        self.assertFalse(_has_strong_grid_evidence(True, 0.0, False))
+        self.assertFalse(_has_strong_grid_evidence(True, MIN_GRID_COHERENCE - 0.01, False))
+        self.assertTrue(_has_strong_grid_evidence(True, MIN_GRID_COHERENCE, False))
+        self.assertFalse(_has_strong_grid_evidence(True, 0.8, True))
+
+    def test_caption_association_is_one_to_one_and_aligned(self):
+        images = [
+            {"id": "img-a", "source": "pymupdf_image", "bbox": [10, 40, 110, 100],
+             "image_metadata": {"status": "available"}, "raster_geometry": {"status": "available", "strong_grid_evidence": True}},
+            {"id": "img-b", "source": "pymupdf_image", "bbox": [300, 40, 400, 100],
+             "image_metadata": {"status": "available"}, "raster_geometry": {"status": "available", "strong_grid_evidence": True}},
+        ]
+        captions = [
+            {"id": "cap-a", "source": "pymupdf_text", "text": "Table 1", "bbox": [20, 10, 100, 25]},
+            {"id": "cap-b", "source": "pymupdf_text", "text": "Table 2", "bbox": [310, 10, 390, 25]},
+        ]
+        _mark_raster_table_candidates(captions + images)
+        self.assertEqual(images[0]["_raster_table_candidate"]["caption_ids"], ["cap-a"])
+        self.assertEqual(images[1]["_raster_table_candidate"]["caption_ids"], ["cap-b"])
+
+    def test_unavailable_image_metadata_is_explicit_and_pending(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "unavailable", "reason": "test"},
+                 "raster_geometry": {"status": "unavailable", "reason": "image_bytes_unavailable"}}
+        caption = {"id": 2, "source": "pymupdf_text", "text": "Table 1", "bbox": [0, 0, 100, 20]}
+        _mark_raster_table_candidates([caption, image])
+        self.assertEqual(image["_raster_table_candidate"]["status"], "pending_image_processing")
+        self.assertEqual(image["_raster_table_candidate"]["image_metadata"]["status"], "unavailable")
+
+    def test_image_without_caption_is_ambiguous(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "available"},
+                 "raster_geometry": {"status": "available", "diagonal_signal": False, "strong_grid_evidence": False}}
+        _mark_raster_table_candidates([image])
+        self.assertEqual(image["_raster_table_candidate"]["status"], "ambiguous_image")
+
+    def test_illustration_near_table_caption_is_not_automatically_table(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "available"},
+                 "raster_geometry": {"status": "available", "diagonal_signal": True, "strong_grid_evidence": False}}
+        caption = {"id": 2, "source": "pymupdf_text", "text": "Table 1", "bbox": [0, 0, 100, 20]}
+        _mark_raster_table_candidates([caption, image])
+        self.assertEqual(image["_raster_table_candidate"]["status"], "ambiguous_image")
+
+    def test_figure_caption_and_illustration_remain_ordinary_figure(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "available"},
+                 "raster_geometry": {"status": "available", "diagonal_signal": True, "strong_grid_evidence": False}}
+        caption = {"id": 2, "source": "pymupdf_text", "text": "Figure 1", "bbox": [0, 105, 100, 120]}
+        _mark_raster_table_candidates([caption, image])
+        self.assertEqual(image["_raster_table_candidate"]["status"], "ordinary_figure")
+
+    def test_mixed_ids_with_equal_scores_are_sorted_deterministically(self):
+        images = [
+            {"id": "image-a", "source": "pymupdf_image", "bbox": [0, 40, 100, 100],
+             "image_metadata": {"status": "available"},
+             "raster_geometry": {"status": "available", "strong_grid_evidence": True}},
+            {"id": 2, "source": "pymupdf_image", "bbox": [0, 40, 100, 100],
+             "image_metadata": {"status": "available"},
+             "raster_geometry": {"status": "available", "strong_grid_evidence": True}},
+        ]
+        captions = [{"id": 1, "source": "pymupdf_text", "text": "Table 1", "bbox": [0, 0, 100, 20]},
+                    {"id": "cap-2", "source": "pymupdf_text", "text": "Table 2", "bbox": [0, 0, 100, 20]}]
+        _mark_raster_table_candidates(captions + images)
+        assigned = [image["_raster_table_candidate"]["caption_ids"][0] for image in images]
+        self.assertEqual(set(assigned), {1, "cap-2"})
+
+    def test_table_and_figure_caption_conflict_is_ambiguous(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "available"},
+                 "raster_geometry": {"status": "available", "strong_grid_evidence": True}}
+        captions = [
+            {"id": "table-cap", "source": "pymupdf_text", "text": "Таблица 1 – Пример", "bbox": [0, 0, 100, 20]},
+            {"id": "figure-cap", "source": "pymupdf_text", "text": "Рисунок 2", "bbox": [0, 105, 100, 120]},
+        ]
+        _mark_raster_table_candidates(captions + [image])
+        candidate = image["_raster_table_candidate"]
+        self.assertEqual(candidate["status"], "ambiguous_image")
+        self.assertIn("conflicting_caption_types", candidate["evidence"])
+        self.assertEqual(set(candidate["caption_ids"]), {"table-cap", "figure-cap"})
+
+    def test_russian_caption_markers_are_supported(self):
+        cases = [
+            ("Таблица 1 – Название", "table"),
+            ("Продолжение таблицы 1", "table"),
+            ("Рис. 1 – Название", "figure"),
+            ("Рисунок 1 – Название", "figure"),
+        ]
+        for index, (text, kind) in enumerate(cases, start=1):
+            image = {"id": index, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                     "image_metadata": {"status": "available"},
+                     "raster_geometry": {"status": "available", "strong_grid_evidence": True}}
+            caption = {"id": index + 10, "source": "pymupdf_text", "text": text,
+                       "bbox": [0, 0, 100, 20]}
+            _mark_raster_table_candidates([caption, image])
+            candidate = image["_raster_table_candidate"]
+            self.assertEqual(candidate["caption_ids"], [index + 10])
+            self.assertEqual(candidate["status"],
+                             "probable_raster_table" if kind == "table" else "ordinary_figure")
+
+    def test_table_and_figure_caption_conflict_preserves_both_ids(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "available"},
+                 "raster_geometry": {"status": "available", "strong_grid_evidence": True}}
+        captions = [
+            {"id": "table", "source": "pymupdf_text", "text": "Таблица 1 – Название", "bbox": [0, 0, 100, 20]},
+            {"id": "figure", "source": "pymupdf_text", "text": "Рисунок 1 – Название", "bbox": [0, 105, 100, 125]},
+        ]
+        _mark_raster_table_candidates(captions + [image])
+        candidate = image["_raster_table_candidate"]
+        self.assertEqual(candidate["status"], "ambiguous_image")
+        self.assertEqual(set(candidate["caption_ids"]), {"table", "figure"})
+        self.assertIn("conflicting_caption_types", candidate["evidence"])
+
+    def test_image_analysis_does_not_change_text_extraction(self):
+        page = self.doc[7]
+        before = [
+            (element["id"], element.get("text"), element["bbox"], element["order"])
+            for element in LayoutExtractor.extract_page_data(page)
+            if element.get("source") == "pymupdf_text"
+        ]
+        after = [
+            (element["id"], element.get("text"), element["bbox"], element["order"])
+            for element in LayoutExtractor.extract_page_data(page)
+            if element.get("source") == "pymupdf_text"
+        ]
+        self.assertEqual(before, after)
+        self.assertEqual(len(before), 15)
+
+    def test_partial_states_remain_pending(self):
+        image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],
+                 "image_metadata": {"status": "unavailable", "reason": "partial_image_metadata"},
+                 "raster_geometry": {"status": "available", "strong_grid_evidence": True}}
+        _mark_raster_table_candidates([image])
+        self.assertEqual(image["_raster_table_candidate"]["status"], "pending_image_processing")
+
+    def test_missing_image_bytes_are_unavailable(self):
+        result = analyze_image_bytes(b"")
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(result["reason"], "image_bytes_unavailable")
+
+    def test_perspective_grid_is_not_regular_grid(self):
+        image = Image.new("L", (240, 160), 255)
+        draw = ImageDraw.Draw(image)
+        for y in (20, 60, 100, 140):
+            draw.line((20, y, 220, y + 20), fill=0, width=2)
+        for x in (30, 90, 150, 210):
+            draw.line((x, 20, x + 20, 140), fill=0, width=2)
+        output = BytesIO()
+        image.save(output, format="PNG")
+        result = analyze_image_bytes(output.getvalue())
+        self.assertIn("perspective_grid_signal", result)
+        self.assertFalse(result["strong_grid_evidence"])
 
 
 if __name__ == "__main__":

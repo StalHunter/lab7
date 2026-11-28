@@ -15,6 +15,17 @@ from .features import extract_all_features
 from .rules import apply_classification_rules, ClassificationResult
 
 
+def _stable_id_key(value: Any) -> tuple:
+    """Return a total-order key for heterogeneous element IDs."""
+    if value is None:
+        return (0, "")
+    if isinstance(value, bool):
+        return (1, str(value))
+    if isinstance(value, (int, float)):
+        return (2, repr(value))
+    return (3, str(value))
+
+
 def _detect_table_regions(page, page_width: float, page_height: float) -> List[Dict[str, Any]]:
     """Detect and normalize table regions using PyMuPDF's find_tables()."""
     try:
@@ -62,7 +73,7 @@ def _assign_table_regions(elements: List[Dict[str, Any]], table_regions: List[Di
                 priority = 0 if element.get("source") == "pymupdf_drawing" else 1
                 candidates.append((priority, -area, element))
         if candidates:
-            candidates.sort(key=lambda item: (item[0], item[1], item[2].get("id", 0)))
+            candidates.sort(key=lambda item: (item[0], item[1], _stable_id_key(item[2].get("id"))))
             representative = candidates[0][2]
             representative.setdefault("_table_regions", []).append(region)
 
@@ -137,61 +148,127 @@ def _expand_multi_table_elements(elements: List[Dict[str, Any]]) -> List[Dict[st
     return expanded
 
 
-def _mark_raster_table_candidates(elements: List[Dict[str, Any]]) -> None:
-    """Mark likely table-containing images without classifying them as tables."""
+def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
+                                  table_regions: Optional[List[Dict[str, Any]]] = None) -> None:
+    """Attach conservative raster evidence without changing classification.type."""
     import re
 
-    captions = []
-    for element in elements:
-        if element.get("source") != "pymupdf_text":
-            continue
-        text = (element.get("text") or "").strip().lower()
-        if re.match(r"^(table|таблица)\s*\d+", text) or re.search(
-            r"(продолжение таблицы|continuation of table)", text
-        ):
-            captions.append(element)
+    table_re = re.compile(r"^(?:table|таблица|tab\.)\s*\d+|^(?:продолжение таблицы|continuation of table)\s*\d*", re.I)
+    figure_re = re.compile(r"^(?:figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+", re.I)
+    table_captions = [e for e in elements if e.get("source") == "pymupdf_text" and
+                      table_re.search((e.get("text") or "").strip())]
+    figure_captions = [e for e in elements if e.get("source") == "pymupdf_text" and
+                       figure_re.search((e.get("text") or "").strip())]
+    images = [e for e in elements if e.get("source") == "pymupdf_image"]
 
-    images = []
-    for image in elements:
-        if image.get("source") != "pymupdf_image":
-            continue
-        bbox = image.get("bbox", [0, 0, 0, 0])
-        image_area = max(0, bbox[2] - bbox[0]) * max(0, bbox[3] - bbox[1])
-        if image_area >= 2000:
-            images.append(image)
+    def bbox(e):
+        return e.get("bbox", [0, 0, 0, 0])
 
-    # Use only the nearest qualifying image for each caption. This avoids
-    # marking unrelated figures elsewhere on the same page.
-    selected = {}
-    for caption in captions:
-        cap_bbox = caption.get("bbox", [0, 0, 0, 0])
-        cap_y = (cap_bbox[1] + cap_bbox[3]) / 2
+    def pair_score(caption, image):
+        cb, ib = bbox(caption), bbox(image)
+        overlap = max(0.0, min(cb[2], ib[2]) - max(cb[0], ib[0]))
+        gap = max(cb[0] - ib[2], ib[0] - cb[2], 0.0)
+        below_gap = ib[1] - cb[3]
+        alignment = abs((cb[0] + cb[2]) / 2 - (ib[0] + ib[2]) / 2)
+        # Captions are conventionally above their target.  A small tolerance
+        # handles touching boxes, but broad nearest-neighbour matches are gone.
+        if below_gap < -6 or below_gap > MAX_CAPTION_VERTICAL_DISTANCE:
+            return None
+        if overlap <= 0 and gap > 32:
+            return None
+        if overlap <= 0 and alignment > 90:
+            return None
+        overlap_ratio = overlap / max(1.0, min(cb[2] - cb[0], ib[2] - ib[0]))
+        return (0 if overlap > 0 else 1, round(below_gap, 3), round(gap, 3),
+                round(alignment, 3), -round(overlap_ratio, 3))
+
+    # Deterministic one-to-one assignment prevents a broad caption from being
+    # attached to several unrelated images.  A continuation caption can still
+    # be matched to its own placement.
+    pairs = []
+    for caption in table_captions:
+        for image in images:
+            score = pair_score(caption, image)
+            if score is not None:
+                pairs.append((score, caption.get("id"), image.get("id"), caption, image))
+    pairs.sort(key=lambda item: (item[0], _stable_id_key(item[1]), _stable_id_key(item[2])))
+    assigned_captions, assigned_images, selected = set(), set(), {}
+    for _, caption_id, image_id, caption, image in pairs:
+        if caption_id in assigned_captions or image_id in assigned_images:
+            continue
+        assigned_captions.add(caption_id)
+        assigned_images.add(image_id)
+        selected[image_id] = caption
+
+    figure_matches = {}
+    for caption in figure_captions:
         candidates = []
         for image in images:
-            bbox = image.get("bbox", [0, 0, 0, 0])
-            image_y = (bbox[1] + bbox[3]) / 2
-            horizontal_gap = max(cap_bbox[0] - bbox[2], bbox[0] - cap_bbox[2], 0)
-            vertical_distance = abs(image_y - cap_y)
-            # Captions normally precede the associated image. Prefer that
-            # direction over a geometrically closer unrelated image above it.
-            below_gap = bbox[1] - cap_bbox[3]
-            is_below = below_gap >= -10
-            if vertical_distance <= 180 and horizontal_gap <= 120:
-                candidates.append((0 if is_below else 1,
-                                   max(0, below_gap) if is_below else vertical_distance,
-                                   horizontal_gap, image))
+            cb, ib = bbox(caption), bbox(image)
+            overlap = max(0.0, min(cb[2], ib[2]) - max(cb[0], ib[0]))
+            gap = max(cb[0] - ib[2], ib[0] - cb[2], 0.0)
+            vertical_gap = max(ib[1] - cb[3], cb[1] - ib[3], 0.0)
+            alignment = abs((cb[0] + cb[2]) / 2 - (ib[0] + ib[2]) / 2)
+            if vertical_gap <= 100 and (overlap > 0 or (gap <= 32 and alignment <= 90)):
+                candidates.append(((0 if overlap > 0 else 1, vertical_gap, gap, alignment), image))
         if candidates:
-            candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3].get("id", 0)))
-            selected.setdefault(candidates[0][3].get("id"), []).append(caption.get("id"))
+            candidates.sort(key=lambda item: (item[0], _stable_id_key(item[1].get("id"))))
+            image_id = candidates[0][1].get("id")
+            figure_matches.setdefault(image_id, []).append(caption)
 
+    vector_regions = table_regions or []
     for image in images:
-        caption_ids = selected.get(image.get("id"))
-        if caption_ids:
-            image["_raster_table_candidate"] = {
-                "status": "pending_image_processing",
-                "reason": "near_table_caption",
-                "caption_ids": caption_ids,
-            }
+        image_id = image.get("id")
+        metadata = image.get("image_metadata") or {}
+        analysis = image.get("raster_geometry") or {}
+        metadata_available = metadata.get("status") == "available"
+        analysis_available = analysis.get("status") == "available"
+        candidate = {
+            "status": "pending_image_processing" if not (metadata_available and analysis_available) else "ambiguous_image",
+            "caption_ids": [],
+            "image_metadata": metadata,
+            "geometric_features": analysis,
+            "evidence": [],
+            "analysis_method": analysis.get("version", "raster-geometry-v1"),
+        }
+        caption = selected.get(image_id)
+        competing_figures = figure_matches.get(image_id, [])
+        if caption is not None:
+            candidate["caption_ids"] = [caption.get("id")]
+            candidate["evidence"].append("table_caption_above_with_horizontal_alignment")
+        if competing_figures:
+            candidate["caption_ids"].extend(c.get("id") for c in competing_figures)
+            candidate["evidence"].append("figure_caption_association")
+        conflicting_caption_types = caption is not None and bool(competing_figures)
+        if conflicting_caption_types:
+            candidate["status"] = "ambiguous_image"
+            candidate["evidence"].append("conflicting_caption_types")
+        elif competing_figures:
+            # A figure caption is explicit ordinary-figure evidence.  It wins
+            # over generic line/rectangle counts, which are common in diagrams.
+            candidate["status"] = "ordinary_figure"
+        if not (metadata_available and analysis_available):
+            candidate["status"] = "pending_image_processing"
+            candidate["evidence"].append("pixel_analysis_unavailable")
+        elif conflicting_caption_types:
+            pass
+        elif caption is not None and analysis.get("strong_grid_evidence"):
+            # A nearby vector table is a conflict, not evidence for the image.
+            image_bbox = bbox(image)
+            conflict = any(_bbox_intersection_area(image_bbox, region.get("bbox", region) if isinstance(region, dict) else region) > 0
+                           for region in vector_regions)
+            if conflict:
+                candidate["status"] = "ambiguous_image"
+                candidate["evidence"].append("overlaps_vector_table_region")
+            else:
+                candidate["status"] = "probable_raster_table"
+                candidate["evidence"].append("repeated_rows_and_columns_with_coherent_grid")
+        elif analysis.get("diagonal_signal") and caption is None:
+            candidate["status"] = "ordinary_figure"
+            candidate["evidence"].append("diagonal_structure")
+        elif caption is not None:
+            candidate["evidence"].append("caption_associated_but_geometry_insufficient")
+        image["_raster_table_candidate"] = candidate
 
 
 # Captions should be close to their target on the page.  Keep these values
@@ -284,7 +361,7 @@ def _link_captions(classified_elements: List[Dict[str, Any]]) -> List[Dict[str, 
         if not candidates:
             continue
 
-        candidates.sort(key=lambda item: item[:-1])
+        candidates.sort(key=lambda item: item[:6] + (_stable_id_key(item[6]),))
         best_target = candidates[0][-1]
         target_id = best_target.get("id")
         caption_id = caption.get("id")
@@ -335,7 +412,7 @@ def classify_page(page_elements: List[Dict[str, Any]], page_width: float, page_h
     if current_page is not None:
         table_regions = _detect_table_regions(current_page, page_width, page_height)
         _assign_table_regions(page_elements, table_regions)
-    _mark_raster_table_candidates(page_elements)
+    _mark_raster_table_candidates(page_elements, table_regions=table_regions)
     
     # Build element lookup for cross-referencing
     element_lookup = {el["id"]: el for el in page_elements}

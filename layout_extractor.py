@@ -1,6 +1,7 @@
 import os
 import re
 import sys
+from collections import OrderedDict
 
 # Относительный путь к локальным пакетам
 PACKAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'packages')
@@ -8,6 +9,17 @@ if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
     sys.path.insert(0, PACKAGES_DIR)
 
 import fitz
+
+try:
+    from classifier.raster_tables import analyze_image_bytes
+except ImportError:
+    # Optional dependency only; implementation errors must remain visible.
+    analyze_image_bytes = None
+
+# Keep the owning document alongside the id-based key.  This prevents a stale
+# entry from being reused if Python recycles id(document) after close().
+_IMAGE_DATA_CACHE = OrderedDict()
+_MAX_IMAGE_DATA_CACHE_ENTRIES = 128
 
 class LayoutExtractor:
     _TABLE_CAPTION_RE = re.compile(r"^(?:table|таблица|tab\.)\s*\d+|^(?:продолжение таблицы|continuation of table)\s*\d*", re.IGNORECASE)
@@ -169,17 +181,80 @@ class LayoutExtractor:
             if "lines" in block:
                 raw_elements.extend(LayoutExtractor._expand_text_block(block, block_index))
         
-        # 2. Извлечение изображений
+        # 2. Извлечение изображений.  A single xref can have several page
+        # placements; decode and analyze its intrinsic data only once.
+        image_cache = {}
+        document = getattr(page, "parent", None)
         for img in page.get_images(full=True):
             xref = img[0]
-            rects = page.get_image_rects(xref)
-            for rect in rects:
+            cache_key = (id(document), xref)
+            cached = image_cache.get(xref)
+            if cached is None:
+                cached = _IMAGE_DATA_CACHE.get(cache_key)
+                if cached is not None:
+                    if cached[0] is not document:
+                        cached = None
+                        _IMAGE_DATA_CACHE.pop(cache_key, None)
+                    else:
+                        _IMAGE_DATA_CACHE.move_to_end(cache_key)
+            if xref not in image_cache and cached is None:
+                metadata = {"status": "unavailable", "xref": xref}
+                image_bytes = None
+                try:
+                    if document is None:
+                        raise RuntimeError("document_context_unavailable")
+                    extracted = document.extract_image(xref) or {}
+                    image_bytes = extracted.get("image")
+                    metadata.update({
+                        "xref": xref,
+                        "pixel_width": extracted.get("width"),
+                        "pixel_height": extracted.get("height"),
+                        "format": extracted.get("ext"),
+                        "colorspace": extracted.get("cs-name", extracted.get("colorspace")),
+                        "bits_per_component": extracted.get("bpc"),
+                    })
+                    required = (image_bytes, metadata["pixel_width"], metadata["pixel_height"],
+                                metadata["format"], metadata["colorspace"],
+                                metadata["bits_per_component"])
+                    if all(value is not None for value in required):
+                        metadata["status"] = "available"
+                    else:
+                        metadata["reason"] = "partial_image_metadata"
+                except Exception as exc:
+                    metadata["reason"] = type(exc).__name__
+                if image_bytes and analyze_image_bytes:
+                    try:
+                        analysis = analyze_image_bytes(image_bytes)
+                    except Exception as exc:
+                        analysis = {"method": "pixel_projection", "version": "raster-geometry-v1",
+                                    "status": "unavailable", "reason": "analysis_failed",
+                                    "error": type(exc).__name__}
+                else:
+                    analysis = {"method": "pixel_projection", "version": "raster-geometry-v1",
+                                "status": "unavailable",
+                                "reason": "analysis_dependency_unavailable" if image_bytes else "image_bytes_unavailable"}
+                _IMAGE_DATA_CACHE[cache_key] = (document, metadata, analysis)
+                _IMAGE_DATA_CACHE.move_to_end(cache_key)
+                while len(_IMAGE_DATA_CACHE) > _MAX_IMAGE_DATA_CACHE_ENTRIES:
+                    _IMAGE_DATA_CACHE.popitem(last=False)
+                cached = _IMAGE_DATA_CACHE[cache_key]
+            image_cache[xref] = cached
+            _, metadata, analysis = image_cache[xref]
+            try:
+                rects = page.get_image_rects(xref)
+            except Exception:
+                rects = []
+            for placement_index, rect in enumerate(rects):
                 raw_elements.append({
                     "type": "unknown",
                     "bbox": [round(c, 2) for c in rect],
                     "text": None,
                     "font": None,
-                    "source": "pymupdf_image"
+                    "source": "pymupdf_image",
+                    "xref": xref,
+                    "image_metadata": dict(metadata),
+                    "raster_geometry": dict(analysis),
+                    "image_placement_index": placement_index,
                 })
         
         # 3. Извлечение и кластеризация векторной графики

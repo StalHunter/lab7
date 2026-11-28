@@ -1,0 +1,214 @@
+"""Conservative pixel-level geometry analysis for raster images.
+
+This module intentionally does not classify images as tables.  It exposes
+interpretable projection and regularity features for a later recognition stage.
+"""
+
+from __future__ import annotations
+
+import io
+import math
+from typing import Any, Dict, Iterable, List, Sequence, Tuple
+
+
+ANALYSIS_VERSION = "raster-geometry-v2"
+MIN_GRID_COHERENCE = 0.30
+MAX_IMAGE_CACHE_ENTRIES = 128
+
+
+def _grid_coherence(row_consistency: float, col_consistency: float) -> float:
+    """Return harmonic coherence; a zero axis yields zero coherence."""
+    total = row_consistency + col_consistency
+    if total <= 0:
+        return 0.0
+    return 2.0 * row_consistency * col_consistency / total
+
+
+def _has_strong_grid_evidence(
+    rectangular_structure: bool,
+    grid_coherence: float,
+    perspective_grid_signal: bool,
+) -> bool:
+    """Require coherent support on both axes; line counts cannot bypass it."""
+    return bool(
+        rectangular_structure
+        and grid_coherence >= MIN_GRID_COHERENCE
+        and not perspective_grid_signal
+    )
+
+
+def _groups(values: Sequence[int], max_gap: int = 2) -> List[Tuple[int, int]]:
+    groups: List[Tuple[int, int]] = []
+    for value in values:
+        if not groups or value - groups[-1][1] > max_gap:
+            groups.append((value, value))
+        else:
+            groups[-1] = (groups[-1][0], value)
+    return groups
+
+
+def _consistency(spacings: Sequence[float]) -> float:
+    """Score spacing regularity using a bounded coefficient-of-variation score."""
+    if len(spacings) < 2:
+        return 0.0
+    mean = sum(spacings) / len(spacings)
+    if mean <= 0:
+        return 0.0
+    variance = sum((spacing - mean) ** 2 for spacing in spacings) / len(spacings)
+    coefficient_of_variation = math.sqrt(variance) / mean
+    return max(0.0, min(1.0, 1.0 / (1.0 + coefficient_of_variation)))
+
+
+def _line_candidates(projection: Sequence[float], limit: float, coverage: float) -> List[int]:
+    if not projection:
+        return []
+    # A line is a long dark run.  Keep a relative threshold so JPEG images
+    # with different contrast remain comparable.
+    threshold = max(coverage, limit * 0.55)
+    return [i for i, value in enumerate(projection) if value >= threshold]
+
+
+def _projection(values: Iterable[Iterable[int]]) -> List[float]:
+    return [float(sum(row)) for row in values]
+
+
+def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
+    """Return deterministic, explainable image geometry features.
+
+    PIL is an existing project dependency.  Decode failures are represented in
+    the result instead of raising, allowing the page to continue processing.
+    """
+    result: Dict[str, Any] = {
+        "method": "pixel_projection",
+        "version": ANALYSIS_VERSION,
+        "status": "unavailable",
+    }
+    if not data:
+        result["reason"] = "image_bytes_unavailable"
+        return result
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(io.BytesIO(data)) as source:
+            image = ImageOps.exif_transpose(source).convert("L")
+            original_width, original_height = image.size
+            # Keep analysis bounded and deterministic while retaining structure.
+            max_side = 700
+            if max(original_width, original_height) > max_side:
+                scale = max_side / float(max(original_width, original_height))
+                image = image.resize((max(1, round(original_width * scale)),
+                                      max(1, round(original_height * scale))))
+            width, height = image.size
+            pixels = list(image.getdata())
+            dark = [[1 if pixels[y * width + x] < 190 else 0 for x in range(width)]
+                    for y in range(height)]
+            row_projection = _projection(dark)
+            col_projection = _projection(zip(*dark))
+            row_fraction = [v / max(1, width) for v in row_projection]
+            col_fraction = [v / max(1, height) for v in col_projection]
+
+            horizontal = _groups(_line_candidates(row_fraction, 1.0, 0.43))
+            vertical = _groups(_line_candidates(col_fraction, 1.0, 0.43))
+            h_centers = [(a + b) / 2.0 for a, b in horizontal]
+            v_centers = [(a + b) / 2.0 for a, b in vertical]
+            row_spacings = [b - a for a, b in zip(h_centers, h_centers[1:]) if b - a > 2]
+            col_spacings = [b - a for a, b in zip(v_centers, v_centers[1:]) if b - a > 2]
+
+            # Text-only/borderless tables often produce repeated ink bands.  Use
+            # broad runs rather than treating arbitrary individual glyphs as lines.
+            row_bands = _groups([i for i, v in enumerate(row_fraction) if v >= 0.08], 3)
+            col_bands = _groups([i for i, v in enumerate(col_fraction) if v >= 0.08], 3)
+            row_band_spacings = [b[0] - a[1] for a, b in zip(row_bands, row_bands[1:])
+                                 if b[0] - a[1] > 2]
+            col_band_spacings = [b[0] - a[1] for a, b in zip(col_bands, col_bands[1:])
+                                 if b[0] - a[1] > 2]
+            line_row_consistency = _consistency(row_spacings)
+            band_row_consistency = _consistency(row_band_spacings)
+            line_col_consistency = _consistency(col_spacings)
+            band_col_consistency = _consistency(col_band_spacings)
+            repeated_rows = max(len(horizontal), len(row_bands))
+            repeated_cols = max(len(vertical), len(col_bands))
+
+            # Keep line and text-band evidence separate.  When both are present,
+            # the weaker axis signal wins instead of being hidden by max().
+            row_consistency = (
+                band_row_consistency if len(horizontal) < 2 else
+                line_row_consistency if len(row_bands) < 2 else
+                min(line_row_consistency, band_row_consistency)
+            )
+            col_consistency = (
+                band_col_consistency if len(vertical) < 2 else
+                line_col_consistency if len(col_bands) < 2 else
+                min(line_col_consistency, band_col_consistency)
+            )
+
+            # Diagonal evidence checks both slopes.  It is deliberately weak:
+            # it only identifies long straight diagonal support, not arrows.
+            diagonal_hits = {"positive": 0, "negative": 0}
+            min_diagonal_length = max(8, min(width, height) // 5)
+            for sign in (1, -1):
+                for offset in range(-height + 1, width):
+                    count = 0
+                    total = 0
+                    for y in range(height):
+                        x = sign * y + offset
+                        if 0 <= x < width:
+                            total += 1
+                            count += dark[y][x]
+                    if total >= min_diagonal_length and count / total >= 0.45:
+                        diagonal_hits["positive" if sign == 1 else "negative"] += 1
+            diagonal_signal = sum(diagonal_hits.values()) >= 2
+            row_axis_support = repeated_rows >= 3 and row_consistency >= 0.25
+            col_axis_support = repeated_cols >= 3 and col_consistency >= 0.25
+            # A table grid needs support on both axes.  The previous OR rule
+            # allowed regular text bands on one axis to masquerade as a grid.
+            rectangular_structure = row_axis_support and col_axis_support
+            # Harmonic mean makes a zero/weak axis decisive instead of being
+            # hidden by an arithmetic average.
+            grid_coherence = _grid_coherence(row_consistency, col_consistency)
+            # This is a deliberately conservative heuristic for diagonal support;
+            # it does not fully detect perspective or trapezoidal tables.
+            perspective_grid_signal = bool(diagonal_signal and
+                                           (repeated_rows >= 3 or repeated_cols >= 3))
+            strong_grid = _has_strong_grid_evidence(
+                rectangular_structure, grid_coherence, perspective_grid_signal
+            )
+            result.update({
+                "status": "available",
+                "pixel_width": original_width,
+                "pixel_height": original_height,
+                "analysis_width": width,
+                "analysis_height": height,
+                "horizontal_line_count": len(horizontal),
+                "vertical_line_count": len(vertical),
+                "row_band_count": len(row_bands),
+                "column_band_count": len(col_bands),
+                "repeated_row_boundaries": repeated_rows,
+                "repeated_column_boundaries": repeated_cols,
+                "line_row_consistency": round(line_row_consistency, 4),
+                "band_row_consistency": round(band_row_consistency, 4),
+                "line_column_consistency": round(line_col_consistency, 4),
+                "band_column_consistency": round(band_col_consistency, 4),
+                "row_height_consistency": round(row_consistency, 4),
+                "column_width_consistency": round(col_consistency, 4),
+                "grid_coherence": round(grid_coherence, 4),
+                "rectangular_cell_structure": bool(rectangular_structure),
+                "strong_grid_evidence": bool(strong_grid),
+                "perspective_grid_signal": bool(perspective_grid_signal),
+                "diagonal_hits": diagonal_hits,
+                "diagonal_signal": bool(diagonal_signal),
+                "elongated_diagonal_structure": bool(diagonal_signal and width > height * 1.3),
+                "evidence": [
+                    f"horizontal_boundaries={repeated_rows}",
+                    f"vertical_boundaries={repeated_cols}",
+                    f"grid_coherence={grid_coherence:.3f}",
+                    f"row_consistency={row_consistency:.3f}",
+                    f"column_consistency={col_consistency:.3f}",
+                    "perspective_grid_heuristic" if perspective_grid_signal else "no_perspective_grid_heuristic",
+                    "diagonal_structure_detected" if diagonal_signal else "no_strong_diagonal_structure",
+                ],
+            })
+            return result
+    except Exception as exc:
+        result["reason"] = "image_decode_failed"
+        result["error"] = type(exc).__name__
+        return result
