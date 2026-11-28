@@ -13,6 +13,11 @@ from visualizer import Visualizer
 from classifier.pipeline import classify_page
 from classifier.validate import validate_classification, get_classification_summary
 
+def _replace_page_elements(page_results_by_index, page_index, classified_elements):
+    """Replace a page's complete element list after classification."""
+    page_results_by_index[page_index]["elements"] = classified_elements
+
+
 def compute_statistics(results):
     """Вычисляет статистику из итоговых данных"""
     stats = {
@@ -24,7 +29,13 @@ def compute_statistics(results):
         elements = page["elements"]
         text_count = sum(1 for e in elements if e["source"] == "pymupdf_text")
         image_count = sum(1 for e in elements if e["source"] == "pymupdf_image")
-        drawing_count = sum(1 for e in elements if e["source"] == "pymupdf_drawing")
+        # Synthetic table entries preserve the source drawing marker for
+        # provenance, but they are not additional drawing clusters.
+        drawing_count = sum(
+            1 for e in elements
+            if e["source"] == "pymupdf_drawing"
+            and not e.get("source_element_id")
+        )
         
         stats["pages"].append({
             "page": page["page"],
@@ -49,17 +60,20 @@ def main():
         
         # First pass: extract all elements
         page_elements_map = {}
+        page_results_by_index = {}
         for p_idx in test_pages:
             page = processor.get_page(p_idx)
             elements = LayoutExtractor.extract_page_data(page)
             page_elements_map[p_idx] = elements
             
-            results["pages"].append({
+            page_result = {
                 "page": p_idx + 1,
                 "width": page.rect.width,
                 "height": page.rect.height,
                 "elements": elements
-            })
+            }
+            results["pages"].append(page_result)
+            page_results_by_index[p_idx] = page_result
             
             print(f"Page {p_idx+1}: {len(elements)} elements extracted")
         
@@ -81,9 +95,9 @@ def main():
                 page_index=p_idx
             )
             
-            # Update results with classified elements
-            for i, clf_el in enumerate(classified_elements):
-                results["pages"][-len(test_pages) + test_pages.index(p_idx)]["elements"][i] = clf_el
+            # Replace the complete page list: classification may add synthetic
+            # table elements and therefore be longer than the extracted list.
+            _replace_page_elements(page_results_by_index, p_idx, classified_elements)
             
             classified_results["pages"].append({
                 "page": p_idx + 1,
