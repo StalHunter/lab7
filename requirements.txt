@@ -1,0 +1,4 @@
+pymupdf==1.28.2
+opencv-python==5.1.0
+Pillow==12.3.0
+numpy==2.2.6
