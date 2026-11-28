@@ -1,6 +1,7 @@
 """Main classification pipeline"""
 
 from typing import Dict, List, Any, Optional
+import copy
 import sys
 import os
 
@@ -91,6 +92,49 @@ def _canonical_table_bbox(element: Dict[str, Any]) -> Optional[List[float]]:
             tuple(-value for value in bbox),
         ),
     )
+
+
+def _expand_multi_table_elements(elements: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Give each detected table region an independent classified element.
+
+    A drawing may be the best representative for more than one detected table.
+    Keep the representative for the first region and create provenance-preserving
+    synthetic table elements for the remaining regions instead of duplicating
+    unrelated layout elements.
+    """
+    expanded = []
+    used_ids = {element.get("id") for element in elements}
+    for element in elements:
+        classification = element.get("classification", {})
+        regions = element.get("_table_regions", []) or []
+        if classification.get("type") != "table" or len(regions) <= 1:
+            _canonicalize_table_element(element)
+            expanded.append(element)
+            continue
+
+        source_id = element.get("id")
+        original_bbox = list(element.get("bbox", [0, 0, 0, 0])[:4])
+        base_element = copy.deepcopy(element)
+        region_count = len(regions)
+        for index, region in enumerate(regions):
+            table_element = element if index == 0 else copy.deepcopy(base_element)
+            if index > 0:
+                table_element["bbox"] = list(original_bbox)
+            table_element["_table_regions"] = [copy.deepcopy(region)]
+            table_element["table_region_index"] = index
+            table_element["table_region_count"] = region_count
+            if index > 0:
+                candidate_id = f"{source_id}::table-{index + 1}"
+                suffix = 2
+                while candidate_id in used_ids:
+                    candidate_id = f"{source_id}::table-{index + 1}-{suffix}"
+                    suffix += 1
+                table_element["id"] = candidate_id
+                table_element["source_element_id"] = source_id
+                used_ids.add(candidate_id)
+            _canonicalize_table_element(table_element)
+            expanded.append(table_element)
+    return expanded
 
 
 def _mark_raster_table_candidates(elements: List[Dict[str, Any]]) -> None:
@@ -316,9 +360,11 @@ def classify_page(page_elements: List[Dict[str, Any]], page_width: float, page_h
             "features": _serialize_features(features)
         }
         
-        _canonicalize_table_element(classified_element)
         classified_elements.append(classified_element)
-    
+
+    # A single drawing can represent multiple independently detected tables.
+    classified_elements = _expand_multi_table_elements(classified_elements)
+
     # Post-process: link captions to tables/figures
     classified_elements = _link_captions(classified_elements)
     

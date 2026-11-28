@@ -8,6 +8,7 @@ import pymupdf
 from layout_extractor import LayoutExtractor
 from classifier.pipeline import (
     _canonicalize_table_element,
+    _expand_multi_table_elements,
     _link_captions,
     classify_page,
 )
@@ -93,6 +94,76 @@ class TableDetectionTests(unittest.TestCase):
         _canonicalize_table_element(element)
         self.assertEqual(element["bbox"], [10, 20, 30, 40])
         self.assertNotIn("source_bbox", element)
+
+    def test_multiple_regions_create_independent_tables_with_provenance(self):
+        source_bbox = [0, 0, 600, 800]
+        regions = [
+            {"bbox": [100, 100, 300, 250], "rows": 2, "cols": 2},
+            {"bbox": [100, 400, 300, 550], "rows": 3, "cols": 2},
+        ]
+        element = {
+            "id": "drawing-1",
+            "source": "pymupdf_drawing",
+            "bbox": source_bbox,
+            "_table_regions": regions,
+            "classification": {
+                "type": "table",
+                "linked_elements": [],
+                "features": {"bbox": source_bbox},
+            },
+        }
+        tables = _expand_multi_table_elements([element])
+        self.assertEqual(len(tables), 2)
+        self.assertEqual([table["bbox"] for table in tables], [
+            [100.0, 100.0, 300.0, 250.0],
+            [100.0, 400.0, 300.0, 550.0],
+        ])
+        self.assertEqual([table["source_bbox"] for table in tables], [source_bbox, source_bbox])
+        self.assertEqual(tables[0]["id"], "drawing-1")
+        self.assertEqual(tables[1]["source_element_id"], "drawing-1")
+        self.assertEqual([table["table_region_index"] for table in tables], [0, 1])
+        self.assertEqual([len(table["_table_regions"]) for table in tables], [1, 1])
+
+    def test_ordinary_drawing_without_table_region_is_unchanged(self):
+        drawing = {
+            "id": "drawing-plain",
+            "source": "pymupdf_drawing",
+            "bbox": [10, 20, 30, 40],
+            "paths": [{"type": "line"}],
+            "classification": {"type": "drawing", "features": {"bbox": [10, 20, 30, 40]}},
+        }
+        result = _expand_multi_table_elements([drawing])
+        self.assertEqual(result, [drawing])
+
+    def test_overlapping_source_elements_do_not_duplicate_assigned_regions(self):
+        from classifier.pipeline import _assign_table_regions
+        elements = [
+            {"id": "drawing", "source": "pymupdf_drawing", "bbox": [0, 0, 600, 800]},
+            {"id": "text", "source": "pymupdf_text", "bbox": [50, 50, 550, 750]},
+        ]
+        _assign_table_regions(elements, [{"bbox": [100, 100, 300, 250]}])
+        self.assertEqual(len(elements[0].get("_table_regions", [])), 1)
+        self.assertEqual(elements[1].get("_table_regions", []), [])
+
+    def test_captions_link_to_individual_expanded_tables(self):
+        table_source = {
+            "id": "drawing-2", "source": "pymupdf_drawing", "bbox": [0, 0, 600, 800],
+            "_table_regions": [
+                {"bbox": [100, 120, 300, 300]},
+                {"bbox": [100, 420, 300, 600]},
+            ],
+            "classification": {"type": "table", "linked_elements": [], "features": {"bbox": [0, 0, 600, 800]}},
+        }
+        tables = _expand_multi_table_elements([table_source])
+        captions = [
+            {"id": "cap-1", "bbox": [120, 80, 280, 100], "classification": {"type": "table_caption", "linked_elements": []}},
+            {"id": "cap-2", "bbox": [120, 380, 280, 400], "classification": {"type": "table_caption", "linked_elements": []}},
+        ]
+        linked = _link_captions(captions + tables)
+        self.assertEqual(linked[0]["classification"]["linked_elements"], ["drawing-2"])
+        self.assertEqual(linked[1]["classification"]["linked_elements"], [tables[1]["id"]])
+        self.assertEqual(tables[0]["classification"]["linked_elements"], ["cap-1"])
+        self.assertEqual(tables[1]["classification"]["linked_elements"], ["cap-2"])
 
     def test_caption_linking_uses_canonical_table_bbox(self):
         caption = {
