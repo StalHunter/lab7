@@ -18,6 +18,78 @@ def _replace_page_elements(page_results_by_index, page_index, classified_element
     page_results_by_index[page_index]["elements"] = classified_elements
 
 
+def _bbox_intersection_ratio(first, second):
+    """Return the fraction of the first bbox covered by the second bbox."""
+    if not first or not second or len(first) < 4 or len(second) < 4:
+        return 0.0
+    x0 = max(float(first[0]), float(second[0]))
+    y0 = max(float(first[1]), float(second[1]))
+    x1 = min(float(first[2]), float(second[2]))
+    y1 = min(float(first[3]), float(second[3]))
+    intersection = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    area = max(0.0, float(first[2]) - float(first[0])) * max(0.0, float(first[3]) - float(first[1]))
+    return intersection / area if area > 0 else 0.0
+
+
+def _export_text_files(classified_results, output_dir="output"):
+    """Export main text and picture/table-related text in reading order."""
+    excluded_main_types = {
+        "table_caption", "table", "figure", "figure_caption",
+        "page_number", "running_header",
+    }
+    main_text = []
+    picture_table_text = []
+
+    for page in classified_results.get("pages", []):
+        table_bboxes = [
+            element.get("bbox")
+            for element in page.get("elements", [])
+            if element.get("classification", {}).get("type") == "table"
+            and element.get("bbox")
+        ]
+        ordered_elements = sorted(
+            page.get("elements", []),
+            key=lambda element: element.get("order", 0),
+        )
+        for element in ordered_elements:
+            text = element.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            classification_type = element.get("classification", {}).get("type")
+            in_table = any(
+                _bbox_intersection_ratio(element.get("bbox"), table_bbox) >= 0.5
+                for table_bbox in table_bboxes
+            )
+            if classification_type in {"table_caption", "figure_caption"} or in_table:
+                picture_table_text.append((page.get("page", 0), element.get("order", 0), text))
+            if classification_type not in excluded_main_types and not in_table:
+                main_text.append((page.get("page", 0), element.get("order", 0), text))
+
+    main_text.sort(key=lambda item: (item[0], item[1]))
+    picture_table_text.sort(key=lambda item: (item[0], item[1]))
+    os.makedirs(output_dir, exist_ok=True)
+    with open(os.path.join(output_dir, "text_no_pict_table.txt"), "w", encoding="utf-8") as handle:
+        handle.write("\n".join(item[2] for item in main_text))
+    with open(os.path.join(output_dir, "pict_и_table.txt"), "w", encoding="utf-8") as handle:
+        handle.write("\n".join(item[2] for item in picture_table_text))
+
+
+def _export_cutted_text_files(output_dir="output"):
+    """Create whitespace-free copies of the two exported text files."""
+    source_names = {
+        "text_no_pict_table.txt": "cutted_text_no_pict_table.txt",
+        "pict_и_table.txt": "cutted_pict_table.txt",
+    }
+    for source_name, target_name in source_names.items():
+        source_path = os.path.join(output_dir, source_name)
+        target_path = os.path.join(output_dir, target_name)
+        with open(source_path, "r", encoding="utf-8") as source_handle:
+            source_text = source_handle.read()
+        cutted_text = "".join(character for character in source_text if not character.isspace())
+        with open(target_path, "w", encoding="utf-8") as target_handle:
+            target_handle.write(cutted_text)
+
+
 def compute_statistics(results):
     """Вычисляет статистику из итоговых данных"""
     stats = {
@@ -117,6 +189,9 @@ def main():
             if validation['issues']:
                 print(f"  Issues: {len(validation['issues'])} low-confidence elements")
         
+        _export_text_files(classified_results)
+        _export_cutted_text_files()
+
         # Save classified results
         with open("output/results_classified.json", "w", encoding="utf-8") as f:
             json.dump(classified_results, f, ensure_ascii=False, indent=2)
