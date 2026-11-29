@@ -330,30 +330,27 @@ def classify_code(features: Dict[str, Any], element: Dict[str, Any]) -> Optional
 def classify_formula(features: Dict[str, Any], element: Dict[str, Any]) -> Optional[ClassificationResult]:
     """Classify as formula/equation."""
     evidence = []
-    score = 0.0
-    
-    if features.get("has_formula_pattern", False):
-        evidence.append("Detected mathematical formula patterns")
-        score += 0.5
-    
-    # Formulas often have mixed fonts or special characters
-    if features.get("font_family_diversity", 1) > 2:
-        evidence.append("Multiple font families (math symbols)")
-        score += 0.2
-    
-    if features.get("special_char_ratio", 0) > 0.15:
-        evidence.append("High ratio of special/math characters")
-        score += 0.2
-    
-    if score >= 0.4:
-        return ClassificationResult(
-            type="formula",
-            method="heuristic",
-            heuristic_score=min(score, 1.0),
-            evidence=evidence,
-            linked_elements=[]
-        )
-    return None
+    has_explicit_notation = features.get("has_formula_pattern", False)
+    has_grouped_math_fonts = (
+        len(element.get("source_fragments", [])) > 1
+        and features.get("font_family_diversity", 1) > 2
+        and features.get("special_char_ratio", 0) > 0.15
+    )
+
+    if has_explicit_notation:
+        evidence.append("Detected explicit mathematical notation")
+    elif has_grouped_math_fonts:
+        evidence.append("Grouped fragments combine diverse math fonts and symbols")
+    else:
+        return None
+
+    return ClassificationResult(
+        type="formula",
+        method="heuristic",
+        heuristic_score=0.7,
+        evidence=evidence,
+        linked_elements=[]
+    )
 
 
 def classify_heading(features: Dict[str, Any], element: Dict[str, Any],

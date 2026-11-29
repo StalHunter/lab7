@@ -155,6 +155,38 @@ class TableDetectionTests(unittest.TestCase):
 
         self.assertEqual(code_output["classification"]["type"], "text")
 
+    def test_reported_pdf_code_and_prose_examples_are_not_formulas(self):
+        examples = {
+            4: ("Удобным инструментом",),
+            5: ("Для того, чтобы подключить",),
+            6: ("type(5)", "type(5 + 5j)", "a = 'Hello'"),
+            8: ("print(d_1['name'])", "В словаре  d_1", "Некоторые методы словарей"),
+            9: ("d_1.clear()", "ax1 = fig.add_subplot"),
+            11: ("M = np.array",),
+            12: ("pd.Series", "zip()"),
+        }
+
+        for page_number, prefixes in examples.items():
+            page = self.doc[page_number - 1]
+            classified = classify_page(
+                LayoutExtractor.extract_page_data(page),
+                page.rect.width,
+                page.rect.height,
+                doc=self.doc,
+                page=page,
+                page_index=page_number - 1,
+            )
+            for prefix in prefixes:
+                with self.subTest(page=page_number, prefix=prefix):
+                    element = next(
+                        e for e in classified if prefix in (e.get("text") or "")
+                    )
+                    self.assertNotEqual(
+                        element["classification"]["type"],
+                        "formula",
+                        element.get("text"),
+                    )
+
     def test_page10_mixed_caption_block_splits_in_reading_order(self):
         elements = LayoutExtractor.extract_page_data(self.doc[9])
         split = [e for e in elements if e.get("source_element_id") == 2]

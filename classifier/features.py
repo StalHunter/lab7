@@ -320,70 +320,69 @@ def _has_code_pattern(text: str) -> bool:
 
 
 def _has_formula_pattern(text: str) -> bool:
-    """Check if text looks like a mathematical formula."""
+    """Check for mathematical notation rather than generic punctuation."""
     formula_chars = set("∑∏∫∂∆∇∞±×÷≤≥≠≈√∝∈∉⊂⊃∪∩∅∀∃¬∧∨⊕⊗∴∵")
-    formula_patterns = ["frac", "sqrt", "sum", "int", "lim", "sin", "cos", "tan",
-                        "log", "ln", "exp", "pi", "alpha", "beta", "gamma",
-                        "theta", "lambda", "sigma", "omega", "mu", "delta",
-                        "^", "_", "{", "}", "∑", "∏", "∫", "∂", "∇", "∞"]
-    
-    # Negative indicators - natural language that suggests it's NOT a formula
-    # These are common sentence structures
-    natural_language_indicators = [
-        "the ", "and ", "that ", "this ", "with ", "for ", "from ", "has ",
-        "been ", "were ", "will ", "would ", "could ", "should ", "about ",
-        "into ", "your ", "their ", "there ", "which ", "when ", "then ",
-        "than ", "have ", "after ", "before ", "over ",
-        "under ", "above ", "below ", "between ", "during ", "without ",
-        "within ", "through ", "across ", "against ", "among ", "around ",
-        "because ", "become ", "behind ", "beneath ",
-        "beside ", "besides ", "beyond ", "despite ", "except ", "inside ",
-        "outside ", "since ", "until ", "upon ", "where ", "while ", "within ",
-        "is ", "are ", "was ", "were ", "be ", "been ", "being ",
-        "have ", "has ", "had ", "do ", "does ", "did ", "can ", "could ",
-        "shall ", "may ", "might ", "must ",
-        "a ", "an ", "the ", "to ", "of ", "in ", "on ", "at ", "by ",
-        "it ", "its ", "we ", "our ", "you ", "he ", "she ", "they ",
-        "this ", "these ", "those ", "such ", "each ", "every ",
-        "one ", "two ", "three ", "four ", "five ", "first ", "second ", "third ",
-        "last ", "next ", "previous ", "following ", "following ",
-    ]
-    
     text_lower = text.lower()
-    has_formula_char = any(c in formula_chars for c in text)
-    has_formula_pattern = any(
-        bool(re.search(rf"\b{re.escape(pattern)}\b", text_lower))
-        if pattern.isalpha()
-        else pattern in text_lower
-        for pattern in formula_patterns
+    formula_words = (
+        "frac", "sqrt", "sum", "int", "lim", "sin", "cos", "tan",
+        "log", "ln", "exp", "pi", "alpha", "beta", "gamma",
+        "theta", "lambda", "sigma", "omega", "mu", "delta",
     )
-    has_natural = any(ind in text_lower for ind in natural_language_indicators)
-    
-    has_math_structure = (
-        # Has special math chars (superscript, subscript, greek, operators)
-        has_formula_char or
-        # Has balanced parentheses with operators inside (like f(x) = x^2)
-        (text.count("(") == text.count(")") and text.count("(") > 0 and 
-         any(c in text for c in "+-*/^")) or
-        # Has explicit subscript/superscript notation
-        (text.count("^") > 0 and text.count("_") > 0) or
-        # Has single-letter variables with math operators (like x = y + z)
-        (len(text) < 100 and "=" in text and 
-         any(c in text for c in "+-*/^") and
-         text.count("=") == 1 and
-         not has_natural)
-    )
-    
-    # Strong math: special chars OR clear math structure
-    # Weak math: formula patterns without natural language AND short
-    strong_math = has_formula_char or has_math_structure
-    weak_math = has_formula_pattern and not has_natural and len(text) < 150
-    
-    # But reject if it's clearly a sentence (many natural language words)
-    if has_natural and not has_formula_char and not has_math_structure:
+    natural_words = [
+        word for word in re.findall(r"[^\W\d_]+", text_lower)
+        if len(word) > 2 and word not in formula_words
+    ]
+    if len(natural_words) >= 3:
         return False
-    
-    return strong_math or weak_math
+
+    if any(char in formula_chars for char in text):
+        return True
+
+    word_pattern = r"(?<![\w.])(?:" + "|".join(formula_words) + r")(?!\w)"
+    has_formula_word = re.search(word_pattern, text_lower) is not None
+
+    variable = (
+        r"(?:[a-z]|alpha|beta|gamma|theta|lambda|sigma|omega|mu|delta)"
+        r"(?:\s*[_^]\s*(?:\{[^{}]+\}|[a-z0-9]+))*"
+    )
+    atom = rf"(?:{variable}|\d+(?:\.\d+)?)"
+    operator = r"(?:<=|>=|!=|==|=|[+\-*/^×÷<>≤≥≠≈])"
+    expression_pattern = re.compile(
+        rf"(?<![\w.]){atom}\s*{operator}\s*{atom}"
+        rf"(?:\s*[+\-*/×÷]\s*{atom})*(?![\w.])",
+        re.IGNORECASE,
+    )
+
+    for match in expression_pattern.finditer(text_lower):
+        expression = match.group()
+        has_variable = re.search(r"(?<![\w.])(?:[a-z]|alpha|beta|gamma|theta|"
+                                 r"lambda|sigma|omega|mu|delta)(?!\w)", expression)
+        has_arithmetic = re.search(r"[+\-*/^×÷]", expression)
+        has_script = re.search(r"(?<!\w)[a-z](?:\s*[_^])", expression)
+        has_multiple_variables = len(re.findall(
+            r"(?<![\w.])(?:[a-z]|alpha|beta|gamma|theta|lambda|sigma|omega|mu|delta)(?!\w)",
+            expression,
+        )) > 1
+        if has_variable and (has_arithmetic or has_script or has_multiple_variables):
+            return True
+
+    if has_formula_word:
+        function_words = ("sqrt", "sin", "cos", "tan", "log", "ln", "exp")
+        function_pattern = r"(?<![\w.])(?:" + "|".join(function_words) + r")(?!\w)"
+        function_call = re.search(
+            rf"{function_pattern}\s*\(\s*{atom}\s*\)", text_lower
+        )
+        latex_notation = re.search(
+            rf"{word_pattern}\s*[_^]\s*(?:\{{[^{{}}]+\}}|[a-z0-9]+)",
+            text_lower,
+        )
+        fraction_notation = re.search(
+            r"(?<![\w.])frac\s*\{[^{}]+\}\s*\{[^{}]+\}", text_lower
+        )
+        if function_call or latex_notation or fraction_notation:
+            return True
+
+    return False
 
 
 def _looks_like_page_number(text: str, y0: float, y1: float, page_height: float) -> bool:

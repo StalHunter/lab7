@@ -2371,11 +2371,11 @@
           "id": 8,
           "order": 8,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -2421,7 +2421,7 @@
               "ends_with_colon": false,
               "ends_with_period": true,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0027063599458728013,
@@ -3096,11 +3096,11 @@
           "id": 0,
           "order": 0,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -3146,7 +3146,7 @@
               "ends_with_colon": false,
               "ends_with_period": true,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0017574692442882249,
@@ -5253,12 +5253,11 @@
           "id": 3,
           "order": 3,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -5304,7 +5303,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.027777777777777776,
@@ -5436,12 +5435,11 @@
           "id": 5,
           "order": 5,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -5487,7 +5485,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0392156862745098,
@@ -5742,12 +5740,11 @@
           "id": 7,
           "order": 8,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -5793,7 +5790,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0,
@@ -7942,7 +7939,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.10229276895943562,
@@ -10109,7 +10106,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.0,
@@ -10403,7 +10400,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.09090909090909091,
@@ -10501,7 +10498,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.07692307692307693,
@@ -10558,12 +10555,11 @@
           "id": 7,
           "order": 9,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "Multiple font families (math symbols)"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -10609,7 +10605,7 @@
               "ends_with_colon": true,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.010101010101010102,
@@ -10656,12 +10652,11 @@
           "id": 8,
           "order": 10,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -10707,7 +10702,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.043478260869565216,
@@ -10824,7 +10819,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.03773584905660377,
@@ -10978,11 +10973,11 @@
           "id": 11,
           "order": 13,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -11028,7 +11023,7 @@
               "ends_with_colon": false,
               "ends_with_period": true,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.029411764705882353,
@@ -11712,11 +11707,11 @@
           "id": 2,
           "order": 2,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
+            "type": "text",
+            "method": "default",
             "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -11762,7 +11757,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.02631578947368421,
@@ -12238,7 +12233,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.12149532710280374,
@@ -13316,12 +13311,11 @@
           "id": 16,
           "order": 18,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -13367,7 +13361,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.13333333333333333,
@@ -16060,7 +16054,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.084070796460177,
@@ -16571,10 +16565,9 @@
           "classification": {
             "type": "formula",
             "method": "heuristic",
-            "heuristic_score": 0.4,
+            "heuristic_score": 0.7,
             "evidence": [
-              "Multiple font families (math symbols)",
-              "High ratio of special/math characters"
+              "Grouped fragments combine diverse math fonts and symbols"
             ],
             "linked_elements": [],
             "features": {
@@ -16655,12 +16648,11 @@
           "id": 11,
           "order": 11,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -16706,7 +16698,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.14705882352941177,
@@ -16804,7 +16796,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": true,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.06504065040650407,
@@ -17468,12 +17460,11 @@
           "id": 4,
           "order": 5,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.7,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Detected mathematical formula patterns",
-              "Multiple font families (math symbols)"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {
@@ -17519,7 +17510,7 @@
               "ends_with_colon": false,
               "ends_with_period": false,
               "has_code_pattern": false,
-              "has_formula_pattern": true,
+              "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
               "digit_ratio": 0.20952380952380953,
@@ -17586,12 +17577,11 @@
           "id": 5,
           "order": 6,
           "classification": {
-            "type": "formula",
-            "method": "heuristic",
-            "heuristic_score": 0.4,
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
             "evidence": [
-              "Multiple font families (math symbols)",
-              "High ratio of special/math characters"
+              "Default text block classification"
             ],
             "linked_elements": [],
             "features": {

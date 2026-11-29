@@ -315,6 +315,63 @@ class Stage1HeadingTests(unittest.TestCase):
         self.assertIsNone(result)
 
 
+class Stage1FormulaTests(unittest.TestCase):
+    @staticmethod
+    def _classify(text, fonts=None, source_fragments=None):
+        element = {
+            "id": "formula-regression",
+            "source": "pymupdf_text",
+            "text": text,
+            "bbox": [100, 100, 400, 125],
+            "fonts": fonts or [{"name": "CourierNewPSMT", "size": 12, "flags": 8}],
+        }
+        if source_fragments is not None:
+            element["source_fragments"] = source_fragments
+        return classify_page([element], 600, 800)[0]["classification"]["type"]
+
+    def test_python_and_explanatory_text_are_not_formulas(self):
+        examples = (
+            "type(5)  # Целое число <class 'int'>",
+            "type(5 + 5j)  # Комплексное число <class 'complex'>",
+            "a = 'Hello' + ' ' + 'world'",
+            "print(d_1['name'])",
+            "d_1.clear()",
+            "ax1 = fig.add_subplot(2, 2, 1)",
+            "M = np.array([[2, 5], [1, -10]])",
+            "int(x)",
+            "np.sin(x)",
+            "Google Colab provides a convenient hosted Python environment.",
+        )
+        for text in examples:
+            with self.subTest(text=text):
+                self.assertNotEqual(self._classify(text), "formula")
+
+    def test_mathematical_expressions_and_symbols_remain_formulas(self):
+        examples = (
+            "x = y + z",
+            "x_i + y^2 = z",
+            "sin(x)",
+            "sin(x) = x^2",
+            "∑ i = 1 + n",
+        )
+        for text in examples:
+            with self.subTest(text=text):
+                self.assertEqual(self._classify(text), "formula")
+
+    def test_grouped_multiple_font_math_fragments_remain_formulas(self):
+        fonts = [
+            {"name": "SymbolMT", "size": 12, "flags": 0},
+            {"name": "TimesNewRomanPSMT", "size": 12, "flags": 0},
+            {"name": "TimesNewRomanPS-ItalicMT", "size": 12, "flags": 2},
+        ]
+        symbols = "\uf03d \uf02b \uf0ee \uf0ed \uf0ec 3 10 1 x y"
+
+        self.assertEqual(
+            self._classify(symbols, fonts, source_fragments=[{}, {}, {}]),
+            "formula",
+        )
+
+
 class Stage1ClassificationRegressionTests(unittest.TestCase):
     @staticmethod
     def _text_element(text, bbox, bold=False):
