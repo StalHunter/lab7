@@ -12,6 +12,7 @@ from layout_extractor import LayoutExtractor
 from visualizer import Visualizer
 from classifier.pipeline import classify_page
 from classifier.validate import validate_classification, get_classification_summary
+from region_exporter import export_region_images
 
 def _replace_page_elements(page_results_by_index, page_index, classified_elements):
     """Replace a page's complete element list after classification."""
@@ -195,6 +196,12 @@ def main():
         # Save classified results
         with open("output/results_classified.json", "w", encoding="utf-8") as f:
             json.dump(classified_results, f, ensure_ascii=False, indent=2)
+
+        export_region_images(
+            processor.doc,
+            "output/results_classified.json",
+            "output",
+        )
         
         # Сохраняем JSON (original)
         with open("output/results.json", "w", encoding="utf-8") as f:
