@@ -4,6 +4,7 @@ import unittest
 
 from classifier.features import (
     _count_segment_intersections,
+    _looks_like_page_number,
     extract_drawing_features,
 )
 from classifier.pipeline import _assign_table_regions, _link_captions, classify_page
@@ -131,11 +132,41 @@ class Stage1GeometryTests(unittest.TestCase):
 class Stage1PageNumberTests(unittest.TestCase):
     def test_integer_in_page_margin_is_page_number(self):
         result = classify_page_number(
-            {"text": "10", "looks_like_page_number": True},
+            {"text": "10", "looks_like_page_number": True,
+             "bbox_width_ratio": 0.03, "bbox_height_ratio": 0.02},
             {"text": "10", "bbox": [56, 765, 70, 790]},
         )
         self.assertIsNotNone(result)
         self.assertEqual(result.type, "page_number")
+
+    def test_explicit_page_marker_requires_a_compact_bbox(self):
+        features = {
+            "text": "стр. 10",
+            "looks_like_page_number": True,
+            "bbox_width_ratio": 0.08,
+            "bbox_height_ratio": 0.02,
+        }
+        result = classify_page_number(features, {"text": "стр. 10"})
+        self.assertIsNotNone(result)
+        self.assertEqual(result.type, "page_number")
+
+        features["bbox_width_ratio"] = 0.9
+        self.assertIsNone(classify_page_number(features, {"text": "стр. 10"}))
+
+    def test_explicit_page_marker_uses_margin_and_compact_geometry(self):
+        self.assertTrue(_looks_like_page_number("стр. 10", 765, 778, 800))
+        self.assertFalse(_looks_like_page_number(
+            "Строка Тип string является строковым типом данных", 765, 778, 800
+        ))
+
+    def test_text_starting_with_stroka_is_not_a_page_marker(self):
+        result = classify_page_number(
+            {"text": "Строка Тип string является строковым типом данных",
+             "looks_like_page_number": False,
+             "bbox_width_ratio": 0.84, "bbox_height_ratio": 0.08},
+            {"text": "Строка Тип string является строковым типом данных"},
+        )
+        self.assertIsNone(result)
 
     def test_dotted_section_number_is_not_page_number(self):
         result = classify_page_number(
@@ -174,6 +205,13 @@ class Stage1HeadingTests(unittest.TestCase):
                 result = classify_heading(self._features(text, 1.2), {"text": text})
                 self.assertIsNotNone(result)
                 self.assertEqual(result.type, expected)
+
+    def test_unstyled_standalone_year_is_not_a_heading(self):
+        features = self._features("2023", 0.92, False, 0.57)
+        result = classify_heading(
+            features, {"text": "2023", "bbox": [286, 674, 311, 686]}
+        )
+        self.assertIsNone(result)
 
     def test_unnumbered_levels_use_multiple_signals(self):
         cases = (("Overview", 1.8, 0.95, "heading_1"),
@@ -299,6 +337,10 @@ class Stage1ClassificationRegressionTests(unittest.TestCase):
             with self.subTest(text=text):
                 element = self._text_element(text, [270, 760, 290, 775])
                 self.assertEqual(self._classify(element), "page_number")
+
+    def test_wide_page_number_bbox_is_rejected(self):
+        element = self._text_element("3", [56, 765, 541, 790])
+        self.assertNotEqual(self._classify(element), "page_number")
 
     def test_numbered_section_labels_are_not_page_numbers(self):
         for text in ("1.2", "1.2.3"):

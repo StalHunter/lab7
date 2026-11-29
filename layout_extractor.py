@@ -108,6 +108,48 @@ class LayoutExtractor:
         return centered and title_bold and (larger or vertical_gap >= 4.0)
 
     @classmethod
+    def _looks_like_centered_heading(cls, line, following_line, block_bbox):
+        text = cls._line_text(line)
+        following_text = cls._line_text(following_line)
+        if (not text or not following_text or len(line.get("spans", [])) != 1 or
+                cls._lexical_word_count(text) > 2 or len(text) > 24):
+            return False
+        if not block_bbox or not line.get("bbox") or not following_line.get("bbox"):
+            return False
+
+        block_width = float(block_bbox[2]) - float(block_bbox[0])
+        title_bbox = line["bbox"]
+        following_bbox = following_line["bbox"]
+        title_width = float(title_bbox[2]) - float(title_bbox[0])
+        following_width = float(following_bbox[2]) - float(following_bbox[0])
+        if block_width <= 0 or title_width <= 0:
+            return False
+
+        block_center = (float(block_bbox[0]) + float(block_bbox[2])) / 2
+        title_center = (float(title_bbox[0]) + float(title_bbox[2])) / 2
+        centered = abs(title_center - block_center) <= max(6.0, block_width * 0.02)
+        narrow_title = title_width <= block_width * 0.2
+        paragraph_aligned = (
+            following_width >= block_width * 0.6 and
+            float(following_bbox[0]) - float(block_bbox[0]) <= block_width * 0.15 and
+            cls._lexical_word_count(following_text) >= 5
+        )
+        title_fonts = {
+            span.get("font") for span in line.get("spans", []) if span.get("font")
+        }
+        following_fonts = {
+            span.get("font") for span in following_line.get("spans", []) if span.get("font")
+        }
+        distinct_font = bool(title_fonts and following_fonts and title_fonts.isdisjoint(following_fonts))
+        vertical_gap = float(following_bbox[1]) - float(title_bbox[3])
+        line_height = max(
+            float(title_bbox[3]) - float(title_bbox[1]),
+            float(following_bbox[3]) - float(following_bbox[1]),
+        )
+        adjacent = 0 <= vertical_gap <= max(10.0, line_height * 1.1)
+        return centered and narrow_title and paragraph_aligned and distinct_font and adjacent
+
+    @classmethod
     def _semantic_line_groups(cls, block):
         lines = [line for line in block.get("lines", []) if cls._line_text(line)]
         texts = [cls._line_text(line) for line in lines]
@@ -127,6 +169,9 @@ class LayoutExtractor:
             if start < len(lines):
                 groups.append(lines[start:])
             return groups if len(groups) > 1 else None
+        if not marker_indexes and cls._looks_like_centered_heading(
+                lines[0], lines[1], block.get("bbox")):
+            return [lines[:1], lines[1:]]
         if not table_indexes:
             return None
         marker = table_indexes[0]
@@ -154,6 +199,31 @@ class LayoutExtractor:
         return groups if len(groups) > 1 else None
 
     @classmethod
+    def _spatial_line_groups(cls, lines):
+        """Split text blocks at large vertical gaps without breaking paragraphs."""
+        groups = []
+        current_group = []
+        previous_bbox = None
+        for line in lines:
+            if not cls._line_text(line):
+                continue
+            bbox = line.get("bbox")
+            if current_group and bbox and previous_bbox:
+                vertical_gap = float(bbox[1]) - float(previous_bbox[3])
+                line_height = max(
+                    float(bbox[3]) - float(bbox[1]),
+                    float(previous_bbox[3]) - float(previous_bbox[1]),
+                )
+                if vertical_gap > max(10.0, line_height * 1.1):
+                    groups.append(current_group)
+                    current_group = []
+            current_group.append(line)
+            previous_bbox = bbox
+        if current_group:
+            groups.append(current_group)
+        return groups if groups else ([lines] if lines else [])
+
+    @classmethod
     def _text_element_from_lines(cls, block, lines):
         content_lines = [line for line in lines if cls._line_text(line)]
         geometry_lines = content_lines or lines
@@ -166,6 +236,11 @@ class LayoutExtractor:
             if font_tuple not in unique_fonts:
                 unique_fonts.add(font_tuple)
                 fonts.append({"name": span.get("font"), "size": round(span.get("size", 0), 2), "flags": span.get("flags")})
+        baselines = sorted({
+            round(float(span["origin"][1]), 2)
+            for span in spans
+            if span.get("origin") and len(span["origin"]) >= 2
+        })
         return {
             "type": "unknown",
             "bbox": cls._union_line_bbox(geometry_lines),
@@ -174,17 +249,24 @@ class LayoutExtractor:
             "font": fonts[0] if len(fonts) == 1 else fonts,
             "source": "pymupdf_text",
             "_source_bbox": [round(c, 2) for c in block["bbox"]],
+            "_line_baselines": baselines,
         }
 
     @classmethod
     def _expand_text_block(cls, block, split_group_key=None):
-        groups = cls._semantic_line_groups(block)
-        if groups is None:
-            element = cls._text_element_from_lines(block, block.get("lines", []))
+        groups = []
+        for spatial_lines in cls._spatial_line_groups(block.get("lines", [])):
+            spatial_block = dict(block, lines=spatial_lines)
+            semantic_groups = cls._semantic_line_groups(spatial_block)
+            groups.extend(semantic_groups if semantic_groups is not None else [spatial_lines])
+
+        if len(groups) <= 1:
+            lines = groups[0] if groups else []
+            element = cls._text_element_from_lines(block, lines)
             element.pop("_source_bbox", None)
             return [element]
         parts = []
-        part_count = sum(1 for lines in groups if lines)
+        part_count = len(groups)
         for part_index, lines in enumerate(groups):
             if not lines:
                 continue
@@ -197,6 +279,240 @@ class LayoutExtractor:
         return parts
 
     @staticmethod
+    def _font_records(element):
+        fonts = element.get("fonts") or element.get("font") or []
+        if isinstance(fonts, dict):
+            return [fonts]
+        return fonts if isinstance(fonts, list) else []
+
+    @classmethod
+    def _is_symbol_math_fragment(cls, element):
+        font_names = [
+            str(font.get("name", "")).lower()
+            for font in cls._font_records(element)
+        ]
+        has_symbol_font = any(
+            marker in name for name in font_names
+            for marker in ("symbol", "math", "cmmi", "cmsy", "stix")
+        )
+        text = element.get("text") or ""
+        has_symbol_glyph = any(
+            0xE000 <= ord(char) <= 0xF8FF or char in "∑∏∫∂∆∇∞±×÷≤≥≠≈√"
+            for char in text
+        )
+        return has_symbol_font and has_symbol_glyph
+
+    @classmethod
+    def _is_compact_math_text(cls, element):
+        text = (element.get("text") or "").strip()
+        if not text or len(text) > 48:
+            return False
+        tokens = re.findall(r"[A-Za-z]+|\d+|[^\s]", text)
+        if any(token.isalpha() and len(token) > 3 for token in tokens):
+            return False
+        single_letters = sum(token.isalpha() and len(token) == 1 for token in tokens)
+        has_digits = any(token.isdigit() for token in tokens)
+        has_operator = any(char in text for char in "=+-*/<>")
+        return (has_digits and len(tokens) >= 2) or single_letters >= 2 or has_operator
+
+    @classmethod
+    def _group_compact_math_fragments(cls, elements):
+        """Join compact, baseline-aligned symbol-font fragments into one region."""
+        text_elements = {
+            index: element for index, element in enumerate(elements)
+            if element.get("source") == "pymupdf_text"
+        }
+        anchors = [
+            index for index, element in text_elements.items()
+            if (cls._is_symbol_math_fragment(element) and
+                element.get("_split_source_bbox") is None)
+        ]
+        consumed = set()
+        groups = []
+
+        def font_sizes(element):
+            return [
+                float(font.get("size", 0) or 0)
+                for font in cls._font_records(element)
+                if float(font.get("size", 0) or 0) > 0
+            ]
+
+        def is_monospaced(element):
+            return any(
+                int(font.get("flags", 0) or 0) & 8 or
+                any(marker in str(font.get("name", "")).lower()
+                    for marker in ("courier", "mono", "consolas", "menlo"))
+                for font in cls._font_records(element)
+            )
+
+        def bboxes(indices):
+            return [
+                text_elements[index].get("bbox")
+                for index in indices
+                if text_elements[index].get("bbox")
+            ]
+
+        def union_bbox(indices):
+            boxes = bboxes(indices)
+            return [
+                min(box[0] for box in boxes),
+                min(box[1] for box in boxes),
+                max(box[2] for box in boxes),
+                max(box[3] for box in boxes),
+            ]
+
+        def baselines(indices):
+            return sorted({
+                baseline
+                for index in indices
+                for baseline in text_elements[index].get("_line_baselines", [])
+            })
+
+        def aligned(candidate_baselines, group_baselines, tolerance):
+            return any(
+                abs(candidate - current) <= tolerance
+                for candidate in candidate_baselines
+                for current in group_baselines
+            )
+
+        for anchor_index in anchors:
+            if anchor_index in consumed:
+                continue
+            anchor = text_elements[anchor_index]
+            anchor_sizes = font_sizes(anchor)
+            if not anchor_sizes:
+                continue
+            base_size = max(anchor_sizes)
+            anchor_baselines = anchor.get("_line_baselines", [])
+            if not anchor_baselines:
+                continue
+
+            group = {anchor_index}
+            changed = True
+            while changed:
+                changed = False
+                group_bbox = union_bbox(group)
+                group_baselines = baselines(group)
+                for candidate_index, candidate in text_elements.items():
+                    if (candidate_index in group or candidate_index in consumed or
+                            candidate.get("_split_source_bbox") is not None):
+                        continue
+                    candidate_bbox = candidate.get("bbox")
+                    candidate_baselines = candidate.get("_line_baselines", [])
+                    candidate_sizes = font_sizes(candidate)
+                    if not candidate_bbox or not candidate_baselines or not candidate_sizes:
+                        continue
+                    candidate_size = max(candidate_sizes)
+                    if not 0.7 <= candidate_size / base_size <= 1.3:
+                        continue
+                    if not cls._is_symbol_math_fragment(candidate):
+                        if is_monospaced(candidate) or not cls._is_compact_math_text(candidate):
+                            continue
+
+                    vertical_overlap = min(group_bbox[3], candidate_bbox[3]) - max(
+                        group_bbox[1], candidate_bbox[1]
+                    )
+                    horizontal_gap = max(
+                        group_bbox[0] - candidate_bbox[2],
+                        candidate_bbox[0] - group_bbox[2],
+                        0.0,
+                    )
+                    tolerance = max(1.5, base_size * 0.25)
+                    if (vertical_overlap <= 0 or
+                            horizontal_gap > max(24.0, base_size * 6.0) or
+                            not aligned(candidate_baselines, group_baselines, tolerance)):
+                        continue
+
+                    proposed = group | {candidate_index}
+                    proposed_bbox = union_bbox(proposed)
+                    if (proposed_bbox[2] - proposed_bbox[0] > base_size * 12.0 or
+                            proposed_bbox[3] - proposed_bbox[1] > base_size * 5.0):
+                        continue
+                    group.add(candidate_index)
+                    changed = True
+
+            symbol_members = [
+                text_elements[index] for index in group
+                if cls._is_symbol_math_fragment(text_elements[index])
+            ]
+            text_members = [
+                text_elements[index] for index in group
+                if not cls._is_symbol_math_fragment(text_elements[index])
+            ]
+            symbol_baselines = sorted({
+                baseline for element in symbol_members
+                for baseline in element.get("_line_baselines", [])
+            })
+            distinct_rows = []
+            for baseline in symbol_baselines:
+                if not distinct_rows or baseline - distinct_rows[-1] > base_size * 0.7:
+                    distinct_rows.append(baseline)
+            if len(symbol_members) < 2 or len(text_members) < 1 or len(distinct_rows) < 2:
+                continue
+
+            ordered_indices = sorted(
+                group,
+                key=lambda index: (
+                    text_elements[index]["bbox"][1],
+                    text_elements[index]["bbox"][0],
+                ),
+            )
+            group_bbox = union_bbox(group)
+            grouped_fonts = []
+            seen_fonts = set()
+            source_fragments = []
+            for index in ordered_indices:
+                fragment = text_elements[index]
+                fragment_fonts = cls._font_records(fragment)
+                for font in fragment_fonts:
+                    key = (font.get("name"), font.get("size"), font.get("flags"))
+                    if key not in seen_fonts:
+                        seen_fonts.add(key)
+                        grouped_fonts.append(dict(font))
+                source_fragments.append({
+                    "source_block_index": fragment.get("_source_block_index"),
+                    "bbox": list(fragment["bbox"]),
+                    "text": fragment.get("text"),
+                    "font": fragment.get("font"),
+                    "fonts": fragment_fonts,
+                    "baselines": list(fragment.get("_line_baselines", [])),
+                })
+
+            grouped = dict(text_elements[anchor_index])
+            grouped.update({
+                "bbox": [round(value, 2) for value in group_bbox],
+                "text": " ".join(
+                    (text_elements[index].get("text") or "").strip()
+                    for index in ordered_indices
+                    if (text_elements[index].get("text") or "").strip()
+                ),
+                "fonts": grouped_fonts,
+                "font": grouped_fonts[0] if len(grouped_fonts) == 1 else grouped_fonts,
+                "source_fragments": source_fragments,
+            })
+            grouped.pop("_line_baselines", None)
+            grouped.pop("_source_block_index", None)
+            groups.append((min(group), group, grouped))
+            consumed.update(group)
+
+        if not consumed:
+            for element in elements:
+                element.pop("_line_baselines", None)
+                element.pop("_source_block_index", None)
+            return elements
+
+        replacements = {start: grouped for start, _, grouped in groups}
+        output = []
+        for index, element in enumerate(elements):
+            if index in replacements:
+                output.append(replacements[index])
+            elif index not in consumed:
+                element.pop("_line_baselines", None)
+                element.pop("_source_block_index", None)
+                output.append(element)
+        return output
+
+    @staticmethod
     def extract_page_data(page):
         raw_elements = []
         
@@ -204,7 +520,11 @@ class LayoutExtractor:
         blocks = page.get_text("dict")["blocks"]
         for block_index, block in enumerate(blocks):
             if "lines" in block:
-                raw_elements.extend(LayoutExtractor._expand_text_block(block, block_index))
+                block_elements = LayoutExtractor._expand_text_block(block, block_index)
+                for element in block_elements:
+                    element["_source_block_index"] = block_index
+                raw_elements.extend(block_elements)
+        raw_elements = LayoutExtractor._group_compact_math_fragments(raw_elements)
         
         # 2. Извлечение изображений.  A single xref can have several page
         # placements; decode and analyze its intrinsic data only once.

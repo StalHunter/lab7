@@ -23,40 +23,40 @@ class ClassificationResult:
 
 def classify_page_number(features: Dict[str, Any], element: Dict[str, Any]) -> Optional[ClassificationResult]:
     """Classify as page_number."""
-    evidence = []
-    score = 0.0
-    
-    if features.get("looks_like_page_number", False):
-        evidence.append("Position in top/bottom margin")
-        evidence.append("Short text with high digit ratio")
-        score += 0.7
-    
     text = features.get("text", "").strip()
-    
-    # EXCLUDE hierarchical section labels like "7.1", "1.2.3" - these are headings.
-    # Plain integers remain eligible when the position signal identifies a page margin.
     import re
-    if re.fullmatch(r'\d+(?:\.\d+)+\.?', text) and len(text) < 20:
+    if not text or re.fullmatch(r'\d+(?:\.\d+)+\.?', text):
         return None
-    
+
+    explicit_page_number = re.fullmatch(
+        r'(?:page|страница|стр\.?|p\.)\s*#?\s*\d{1,4}',
+        text,
+        re.IGNORECASE,
+    )
+    if not text.isdigit() and explicit_page_number is None:
+        return None
+    if not features.get("looks_like_page_number", False):
+        return None
+
+    width_ratio = features.get("bbox_width_ratio")
+    height_ratio = features.get("bbox_height_ratio")
+    if width_ratio is None or height_ratio is None:
+        return None
+    if width_ratio > 0.15 or height_ratio > 0.04:
+        return None
+
+    evidence = ["Position in top/bottom margin", "Compact bbox with page-number text"]
     if text.isdigit():
-        # Digits alone are not sufficient evidence for a page number in body text.
-        if features.get("looks_like_page_number", False):
-            evidence.append("Text is pure digits")
-            score += 0.2
-    elif text.lower().startswith(("page", "стр", "p.")):
-        evidence.append("Text contains page indicator")
-        score += 0.3
-    
-    if score > 0:
-        return ClassificationResult(
-            type="page_number",
-            method="heuristic",
-            heuristic_score=min(score, 1.0),
-            evidence=evidence,
-            linked_elements=[]
-        )
-    return None
+        evidence.append("Text is pure digits")
+    else:
+        evidence.append("Text contains an explicit page indicator")
+    return ClassificationResult(
+        type="page_number",
+        method="heuristic",
+        heuristic_score=0.9,
+        evidence=evidence,
+        linked_elements=[]
+    )
 
 
 def classify_running_header(features: Dict[str, Any], element: Dict[str, Any], 
@@ -441,6 +441,11 @@ def classify_heading(features: Dict[str, Any], element: Dict[str, Any],
     numbering = re.match(r"^(\d+(?:\.\d+)*)(?:[.)]|\s+)", text)
     standalone_number = re.match(r"^\d+(?:\.\d+)*\.?$", text)
     if numbering or standalone_number:
+        year_token = text.rstrip(".")
+        if (standalone_number and re.fullmatch(r"\d{4}\.?", text) and
+                1000 <= int(year_token) <= 2999 and
+                not (is_bold or ratio >= 1.1 or percentile >= 0.8)):
+            return None
         token = (numbering.group(1) if numbering else standalone_number.group(0)).rstrip(".")
         depth = len(token.split("."))
         # A sequence of several independent numbers is usually a chart axis,
@@ -485,6 +490,19 @@ def classify_table(features: Dict[str, Any], element: Dict[str, Any],
     
     # Source-based detection (from pdfplumber or pymupdf table extraction)
     source = element.get("source", "")
+    raster_candidate = element.get("_raster_table_candidate") or {}
+    if (source == "pymupdf_image" and
+            raster_candidate.get("status") == "probable_raster_table"):
+        evidence.append("Image has a probable raster-table candidate")
+        evidence.extend(raster_candidate.get("evidence") or [])
+        return ClassificationResult(
+            type="table",
+            method="heuristic",
+            heuristic_score=0.85,
+            evidence=evidence,
+            linked_elements=[]
+        )
+
     if "table" in source.lower():
         evidence.append(f"Source indicates table: {source}")
         score += 0.8

@@ -1,6 +1,7 @@
 """Feature extraction for layout classification"""
 
 from typing import Dict, List, Any, Optional
+import re
 import sys
 import os
 
@@ -24,6 +25,8 @@ def extract_text_features(element: Dict[str, Any], page_width: float, page_heigh
     features["bbox"] = bbox
     features["width"] = width
     features["height"] = height
+    features["bbox_width_ratio"] = width / page_width if page_width > 0 else 0
+    features["bbox_height_ratio"] = height / page_height if page_height > 0 else 0
     features["area"] = width * height
     features["aspect_ratio"] = width / max(1, height)
     
@@ -348,7 +351,12 @@ def _has_formula_pattern(text: str) -> bool:
     
     text_lower = text.lower()
     has_formula_char = any(c in formula_chars for c in text)
-    has_formula_pattern = any(p in text_lower for p in formula_patterns)
+    has_formula_pattern = any(
+        bool(re.search(rf"\b{re.escape(pattern)}\b", text_lower))
+        if pattern.isalpha()
+        else pattern in text_lower
+        for pattern in formula_patterns
+    )
     has_natural = any(ind in text_lower for ind in natural_language_indicators)
     
     has_math_structure = (
@@ -383,20 +391,23 @@ def _looks_like_page_number(text: str, y0: float, y1: float, page_height: float)
     text_clean = text.strip()
     if not text_clean:
         return False
-    
-    # Must be short
-    if len(text_clean) > 10:
+
+    if len(text_clean) > 20:
         return False
-    
-    # Must be mostly digits
-    digit_ratio = sum(c.isdigit() for c in text_clean) / len(text_clean)
-    if digit_ratio < 0.5:
-        return False
-    
+    has_explicit_page_number = re.fullmatch(
+        r'(?:page|страница|стр\.?|p\.)\s*#?\s*\d{1,4}',
+        text_clean,
+        re.IGNORECASE,
+    )
+    if has_explicit_page_number is None:
+        digit_ratio = sum(c.isdigit() for c in text_clean) / len(text_clean)
+        if digit_ratio < 0.5:
+            return False
+
     # Position: top or bottom margin (within 10% of page height)
     in_top_margin = y0 < page_height * 0.1
     in_bottom_margin = y1 > page_height * 0.9
-    
+
     return in_top_margin or in_bottom_margin
 
 

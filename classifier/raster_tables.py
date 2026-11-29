@@ -11,9 +11,11 @@ import math
 from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
 
-ANALYSIS_VERSION = "raster-geometry-v2"
+ANALYSIS_VERSION = "raster-geometry-v3"
 MIN_GRID_COHERENCE = 0.30
 MAX_IMAGE_CACHE_ENTRIES = 128
+OPEN_GRID_SPACING_RATIO = 1.45
+MIN_GRID_INTERSECTION_COVERAGE = 0.30
 
 
 def _grid_coherence(row_consistency: float, col_consistency: float) -> float:
@@ -35,6 +37,42 @@ def _has_strong_grid_evidence(
         and grid_coherence >= MIN_GRID_COHERENCE
         and not perspective_grid_signal
     )
+
+
+def _has_balanced_open_grid(
+    horizontal: Sequence[Tuple[int, int]],
+    vertical: Sequence[Tuple[int, int]],
+    width: int,
+    height: int,
+    dark: Sequence[Sequence[int]],
+) -> bool:
+    """Detect a borderless 3-by-3 grid from its two internal dividers per axis."""
+    if len(horizontal) != 2 or len(vertical) != 2 or width <= 0 or height <= 0:
+        return False
+
+    h_centers = [(start + end) / 2.0 for start, end in horizontal]
+    v_centers = [(start + end) / 2.0 for start, end in vertical]
+
+    def balanced(centers: Sequence[float], extent: int) -> bool:
+        positions = sorted(center / extent for center in centers)
+        intervals = (positions[0], positions[1] - positions[0], 1.0 - positions[1])
+        return min(intervals) > 0 and max(intervals) / min(intervals) <= OPEN_GRID_SPACING_RATIO
+
+    if not balanced(h_centers, height) or not balanced(v_centers, width):
+        return False
+
+    for y_center in h_centers:
+        y = int(round(y_center))
+        for x_center in v_centers:
+            x = int(round(x_center))
+            samples = [
+                dark[row][col]
+                for row in range(max(0, y - 1), min(height, y + 2))
+                for col in range(max(0, x - 1), min(width, x + 2))
+            ]
+            if not samples or sum(samples) / len(samples) < MIN_GRID_INTERSECTION_COVERAGE:
+                return False
+    return True
 
 
 def _groups(values: Sequence[int], max_gap: int = 2) -> List[Tuple[int, int]]:
@@ -169,9 +207,13 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
             # it does not fully detect perspective or trapezoidal tables.
             perspective_grid_signal = bool(diagonal_signal and
                                            (repeated_rows >= 3 or repeated_cols >= 3))
+            open_grid_evidence = (
+                not perspective_grid_signal
+                and _has_balanced_open_grid(horizontal, vertical, width, height, dark)
+            )
             strong_grid = _has_strong_grid_evidence(
                 rectangular_structure, grid_coherence, perspective_grid_signal
-            )
+            ) or open_grid_evidence
             result.update({
                 "status": "available",
                 "pixel_width": original_width,
@@ -191,8 +233,9 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
                 "row_height_consistency": round(row_consistency, 4),
                 "column_width_consistency": round(col_consistency, 4),
                 "grid_coherence": round(grid_coherence, 4),
-                "rectangular_cell_structure": bool(rectangular_structure),
+                "rectangular_cell_structure": bool(rectangular_structure or open_grid_evidence),
                 "strong_grid_evidence": bool(strong_grid),
+                "open_grid_evidence": bool(open_grid_evidence),
                 "perspective_grid_signal": bool(perspective_grid_signal),
                 "diagonal_hits": diagonal_hits,
                 "diagonal_signal": bool(diagonal_signal),
@@ -203,6 +246,7 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
                     f"grid_coherence={grid_coherence:.3f}",
                     f"row_consistency={row_consistency:.3f}",
                     f"column_consistency={col_consistency:.3f}",
+                    "balanced_open_grid" if open_grid_evidence else "no_balanced_open_grid",
                     "perspective_grid_heuristic" if perspective_grid_signal else "no_perspective_grid_heuristic",
                     "diagonal_structure_detected" if diagonal_signal else "no_strong_diagonal_structure",
                 ],

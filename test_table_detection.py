@@ -21,6 +21,7 @@ from classifier.raster_tables import (
     _has_strong_grid_evidence,
     analyze_image_bytes,
 )
+from classifier.rules import classify_table
 
 
 
@@ -47,6 +48,66 @@ class TableDetectionTests(unittest.TestCase):
         self.assertEqual(caption["source_element_id"], 8)
         self.assertEqual(caption["source_bbox"], [119.18, 639.21, 537.46, 745.27])
 
+    def test_title_page_fragments_do_not_inherit_the_full_source_block_bbox(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[0])
+        publisher = next(
+            e for e in elements
+            if (e.get("text") or "").startswith("Петрозаводск Издательство")
+        )
+        self.assertGreater(publisher["bbox"][1], 640)
+        self.assertLess(publisher["bbox"][3] - publisher["bbox"][1], 30)
+
+    def test_title_page_publisher_year_is_not_a_heading(self):
+        page = self.doc[0]
+        classified = classify_page(
+            LayoutExtractor.extract_page_data(page),
+            page.rect.width,
+            page.rect.height,
+            doc=self.doc,
+            page=page,
+            page_index=0,
+        )
+        year = next(element for element in classified if element.get("text") == "2023")
+        self.assertNotEqual(year["classification"]["type"], "heading_1")
+
+    def test_page_six_paragraph_is_not_classified_as_a_page_number(self):
+        page = self.doc[5]
+        elements = LayoutExtractor.extract_page_data(page)
+        classified = classify_page(elements, page.rect.width, page.rect.height, page=page)
+        paragraph = next(
+            e for e in classified
+            if (e.get("text") or "").startswith("Тип")
+        )
+        self.assertNotEqual(paragraph["classification"]["type"], "page_number")
+
+    def test_page_six_centered_heading_is_separate_from_following_paragraph(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[5])
+        heading = next(e for e in elements if e.get("text") == "Строка")
+        paragraph = next(
+            e for e in elements if (e.get("text") or "").startswith("Тип")
+        )
+
+        self.assertLess(heading["bbox"][3], paragraph["bbox"][1])
+        self.assertLess(heading["bbox"][2] - heading["bbox"][0], 50)
+
+    def test_real_page_numbers_have_compact_bboxes(self):
+        for page_index in (2, 4, 6, 8):
+            page = self.doc[page_index]
+            classified = classify_page(
+                LayoutExtractor.extract_page_data(page),
+                page.rect.width,
+                page.rect.height,
+                page=page,
+            )
+            page_numbers = [
+                e for e in classified
+                if e.get("classification", {}).get("type") == "page_number"
+            ]
+            self.assertEqual(len(page_numbers), 1)
+            bbox = page_numbers[0]["bbox"]
+            self.assertLess(bbox[2] - bbox[0], page.rect.width * 0.15)
+            self.assertLess(bbox[3] - bbox[1], page.rect.height * 0.04)
+
     def test_page8_continuation_caption_is_separate(self):
         elements = LayoutExtractor.extract_page_data(self.doc[7])
         caption = next(e for e in elements if (e.get("text") or "").startswith("Продолжение таблицы 3"))
@@ -54,6 +115,45 @@ class TableDetectionTests(unittest.TestCase):
         self.assertNotIn("l.index", caption["text"])
         table_bbox = list(self.doc[7].find_tables().tables[0].bbox)
         self.assertLess(caption["bbox"][3], table_bbox[1])
+
+    def test_table_rows_and_following_paragraph_have_separate_bboxes(self):
+        page = self.doc[8]
+        elements = LayoutExtractor.extract_page_data(page)
+        table_bbox = list(page.find_tables().tables[1].bbox)
+        table_text = next(
+            e for e in elements if (e.get("text") or "").startswith("Метод Описание")
+        )
+        paragraph = next(
+            e for e in elements if (e.get("text") or "").startswith("Длины списков")
+        )
+        self.assertGreaterEqual(table_text["bbox"][0], table_bbox[0] - 0.5)
+        self.assertGreaterEqual(table_text["bbox"][1], table_bbox[1] - 0.5)
+        self.assertLessEqual(table_text["bbox"][2], table_bbox[2] + 0.5)
+        self.assertLessEqual(table_text["bbox"][3], table_bbox[3] + 0.5)
+        self.assertGreater(paragraph["bbox"][1], table_bbox[3])
+
+    def test_page_twelve_code_output_remains_separate_from_following_paragraph(self):
+        elements = LayoutExtractor.extract_page_data(self.doc[11])
+        code_output = next(
+            e for e in elements if (e.get("text") or "").startswith("s = range(10, 13)")
+        )
+        paragraph = next(
+            e for e in elements if (e.get("text") or "").startswith("DataFrame")
+        )
+
+        self.assertLess(code_output["bbox"][3], paragraph["bbox"][1])
+
+    def test_page_twelve_code_output_is_classified_as_text(self):
+        page = self.doc[11]
+        elements = LayoutExtractor.extract_page_data(page)
+        classified = classify_page(
+            elements, page.rect.width, page.rect.height, doc=self.doc, page=page
+        )
+        code_output = next(
+            e for e in classified if (e.get("text") or "").startswith("s = range(10, 13)")
+        )
+
+        self.assertEqual(code_output["classification"]["type"], "text")
 
     def test_page10_mixed_caption_block_splits_in_reading_order(self):
         elements = LayoutExtractor.extract_page_data(self.doc[9])
@@ -214,9 +314,13 @@ class TableDetectionTests(unittest.TestCase):
                     doc=self.doc,
                     page_index=page_index,
                 )
-                tables = [e for e in classified if e["classification"]["type"] == "table"]
-                self.assertEqual(len(tables), 1)
-                regions = tables[0].get("_table_regions", [])
+                vector_tables = [
+                    e for e in classified
+                    if e["classification"]["type"] == "table"
+                    and e.get("source") == "pymupdf_drawing"
+                ]
+                self.assertEqual(len(vector_tables), 1)
+                regions = vector_tables[0].get("_table_regions", [])
                 self.assertEqual(len(regions), 1)
                 self.assertEqual(len(regions[0]["bbox"]), 4)
                 direct_bbox = list(self.doc[page_index].find_tables().tables[0].bbox)
@@ -362,18 +466,158 @@ class TableDetectionTests(unittest.TestCase):
         self.assertGreaterEqual(features.get("_line_count", 0), 4)
         self.assertGreaterEqual(features.get("_line_intersections", 0), 4)
 
-    def test_raster_candidates_are_not_promoted_to_vector_tables(self):
-        page = self.doc[10]
+    def test_page_ten_probable_raster_tables_are_classified_without_bbox_changes(self):
+        page = self.doc[9]
         elements = LayoutExtractor.extract_page_data(page)
+        original_bboxes = {
+            (element.get("xref"), element.get("image_placement_index")): list(element["bbox"])
+            for element in elements if element.get("source") == "pymupdf_image"
+        }
         classified = classify_page(
             elements, page.rect.width, page.rect.height, doc=self.doc, page=page
         )
-        candidates = [e for e in classified if e.get("_raster_table_candidate")]
-        self.assertTrue(candidates)
-        self.assertTrue(all(e["classification"]["type"] != "table" for e in candidates))
-        self.assertIn("ambiguous_image", {
-            e["_raster_table_candidate"]["status"] for e in candidates
-        })
+        captions = {element["id"]: element.get("text", "") for element in classified}
+        raster_tables = [
+            element for element in classified
+            if element.get("_raster_table_candidate", {}).get("status") == "probable_raster_table"
+            and any(captions.get(caption_id, "").startswith(("Таблица 6", "Таблица 7"))
+                    for caption_id in element["_raster_table_candidate"]["caption_ids"])
+        ]
+        self.assertEqual(len(raster_tables), 2)
+        for element in raster_tables:
+            self.assertEqual(element["classification"]["type"], "table")
+            key = (element.get("xref"), element.get("image_placement_index"))
+            self.assertEqual(element["bbox"], original_bboxes[key])
+
+        diagram = next(
+            element for element in classified
+            if element.get("source") == "pymupdf_image"
+            and element.get("_raster_table_candidate", {}).get("status") == "ordinary_figure"
+        )
+        self.assertEqual(diagram["classification"]["type"], "figure")
+        self.assertTrue(any(
+            captions.get(caption_id, "").startswith("Рис. 7")
+            for caption_id in diagram["_raster_table_candidate"]["caption_ids"]
+        ))
+        self.assertEqual(
+            diagram["bbox"],
+            original_bboxes[(diagram.get("xref"), diagram.get("image_placement_index"))],
+        )
+        self.assertTrue(any(
+            element.get("source") == "pymupdf_drawing"
+            and element["classification"]["type"] == "table"
+            for element in classified
+        ))
+
+    def test_page_eleven_balanced_open_raster_table_is_classified(self):
+        page = self.doc[10]
+        elements = LayoutExtractor.extract_page_data(page)
+        caption_text = {element["id"]: element.get("text", "") for element in elements}
+        original_images = {
+            (element.get("xref"), element.get("image_placement_index")): element
+            for element in elements if element.get("source") == "pymupdf_image"
+        }
+        classified = classify_page(
+            elements, page.rect.width, page.rect.height, doc=self.doc, page=page
+        )
+        table = next(
+            element for element in classified
+            if element.get("source") == "pymupdf_image"
+            and any(caption_text.get(caption_id, "").startswith("Таблица 9")
+                    for caption_id in element.get("_raster_table_candidate", {}).get("caption_ids", []))
+        )
+        original_image = original_images[
+            (table.get("xref"), table.get("image_placement_index"))
+        ]
+
+        self.assertTrue(table["_raster_table_candidate"]["geometric_features"]["open_grid_evidence"])
+        self.assertEqual(table["_raster_table_candidate"]["status"], "probable_raster_table")
+        self.assertEqual(table["classification"]["type"], "table")
+        self.assertEqual(table["bbox"], original_image["bbox"])
+
+    def test_page_eleven_equation_fragments_form_one_formula_region(self):
+        page = self.doc[10]
+        elements = LayoutExtractor.extract_page_data(page)
+        formula_regions = [element for element in elements if element.get("source_fragments")]
+
+        self.assertEqual(len(formula_regions), 1)
+        self.assertEqual(len(formula_regions[0]["source_fragments"]), 5)
+        self.assertLess(formula_regions[0]["bbox"][0], 90)
+        self.assertGreater(formula_regions[0]["bbox"][1], 580)
+        self.assertLess(formula_regions[0]["bbox"][2], 150)
+        self.assertGreater(formula_regions[0]["bbox"][3], 620)
+
+        classified = classify_page(
+            elements, page.rect.width, page.rect.height, doc=self.doc, page=page
+        )
+        formula = next(
+            element for element in classified
+            if element.get("source_fragments")
+            and element["classification"]["type"] == "formula"
+        )
+        self.assertEqual(formula["bbox"], formula_regions[0]["bbox"])
+
+    def test_conflicting_or_missing_raster_captions_remain_ambiguous(self):
+        geometry = analyze_image_bytes(self._png_open_grid(True))
+        image = {
+            "id": "grid-image",
+            "source": "pymupdf_image",
+            "bbox": [100, 40, 340, 180],
+            "xref": 1,
+            "image_metadata": {"status": "available"},
+            "raster_geometry": geometry,
+        }
+        table_caption = {
+            "id": "table-caption",
+            "source": "pymupdf_text",
+            "text": "Таблица 1 – Пример",
+            "bbox": [100, 10, 340, 30],
+        }
+        figure_caption = {
+            "id": "figure-caption",
+            "source": "pymupdf_text",
+            "text": "Рис. 1 – Схема",
+            "bbox": [100, 185, 340, 205],
+        }
+
+        conflicting = classify_page(
+            [dict(table_caption), dict(figure_caption), dict(image)], 400, 220
+        )
+        conflicting_image = next(e for e in conflicting if e.get("source") == "pymupdf_image")
+        self.assertEqual(
+            conflicting_image["_raster_table_candidate"]["status"], "ambiguous_image"
+        )
+        self.assertEqual(conflicting_image["classification"]["type"], "figure")
+
+        uncaptained = classify_page([dict(image)], 400, 220)
+        uncaptained_image = next(e for e in uncaptained if e.get("source") == "pymupdf_image")
+        self.assertEqual(
+            uncaptained_image["_raster_table_candidate"]["status"], "ambiguous_image"
+        )
+        self.assertEqual(uncaptained_image["classification"]["type"], "figure")
+
+    def test_raster_candidate_overlapping_vector_table_is_not_promoted(self):
+        image = {
+            "id": "grid-image",
+            "source": "pymupdf_image",
+            "bbox": [100, 40, 340, 180],
+            "image_metadata": {"status": "available"},
+            "raster_geometry": {"status": "available", "strong_grid_evidence": True},
+        }
+        caption = {
+            "id": "table-caption",
+            "source": "pymupdf_text",
+            "text": "Таблица 1 – Пример",
+            "bbox": [100, 10, 340, 30],
+        }
+        vector_regions = [{"bbox": [110, 50, 330, 170]}]
+
+        _mark_raster_table_candidates([caption, image], vector_regions)
+        candidate = image["_raster_table_candidate"]
+
+        self.assertEqual(candidate["status"], "ambiguous_image")
+        self.assertIn("overlaps_vector_table_region", candidate["evidence"])
+        self.assertIsNone(classify_table({}, image, [caption, image]))
 
     @staticmethod
     def _png_table(border=True):
@@ -412,6 +656,29 @@ class TableDetectionTests(unittest.TestCase):
         self.assertTrue(borderless["repeated_row_boundaries"] >= 3)
         self.assertTrue(borderless["repeated_column_boundaries"] >= 3)
         self.assertTrue(borderless["strong_grid_evidence"])
+
+    @staticmethod
+    def _png_open_grid(balanced=True):
+        image = Image.new("RGB", (240, 140), "white")
+        draw = ImageDraw.Draw(image)
+        horizontal = (47, 93) if balanced else (30, 95)
+        vertical = (80, 160) if balanced else (40, 160)
+        for y in horizontal:
+            draw.line((0, y, 239, y), fill="black", width=2)
+        for x in vertical:
+            draw.line((x, 0, x, 139), fill="black", width=2)
+        output = BytesIO()
+        image.save(output, format="PNG")
+        return output.getvalue()
+
+    def test_balanced_open_grid_is_detected_but_irregular_crossings_are_not(self):
+        balanced = analyze_image_bytes(self._png_open_grid(True))
+        irregular = analyze_image_bytes(self._png_open_grid(False))
+
+        self.assertTrue(balanced["open_grid_evidence"])
+        self.assertTrue(balanced["strong_grid_evidence"])
+        self.assertFalse(irregular["open_grid_evidence"])
+        self.assertFalse(irregular["strong_grid_evidence"])
 
     def test_strong_grid_requires_nonzero_coherence_on_both_axes(self):
         self.assertEqual(_grid_coherence(0.0, 0.8), 0.0)  # zero row consistency
@@ -544,7 +811,7 @@ class TableDetectionTests(unittest.TestCase):
             if element.get("source") == "pymupdf_text"
         ]
         self.assertEqual(before, after)
-        self.assertEqual(len(before), 15)
+        self.assertEqual(len(before), 16)
 
     def test_partial_states_remain_pending(self):
         image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],

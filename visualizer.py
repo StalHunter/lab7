@@ -66,6 +66,36 @@ def _is_nested_table_text(element, bbox, table_bboxes):
     return any(_bbox_inside(bbox, table_bbox) for table_bbox in table_bboxes)
 
 
+def _is_composite_raster_background(element, bbox, elements, page_width, page_height):
+    if element.get("source") != "pymupdf_image":
+        return False
+
+    image_area = max(0.0, bbox[2] - bbox[0]) * max(0.0, bbox[3] - bbox[1])
+    page_area = page_width * page_height
+    if image_area < page_area * 0.1:
+        return False
+
+    has_nested_image = False
+    text_intersections = []
+    for other in elements:
+        other_bbox = _valid_clipped_bbox(other, page_width, page_height)
+        if other_bbox is None or other is element:
+            continue
+        if other.get("source") == "pymupdf_image" and _bbox_inside(other_bbox, bbox):
+            if other_bbox != bbox:
+                has_nested_image = True
+        elif other.get("source") == "pymupdf_text":
+            intersection = (
+                max(0.0, min(bbox[2], other_bbox[2]) - max(bbox[0], other_bbox[0])) *
+                max(0.0, min(bbox[3], other_bbox[3]) - max(bbox[1], other_bbox[1]))
+            )
+            if intersection:
+                text_intersections.append(intersection)
+
+    text_coverage = sum(text_intersections) / image_area
+    return has_nested_image and len(text_intersections) >= 2 and text_coverage >= 0.4
+
+
 def _get_classification_label(element: dict) -> str:
     """Generate label with classification type and confidence."""
     clf = element.get("classification", {})
@@ -118,7 +148,10 @@ class Visualizer:
 
         for el in elements:
             bbox = _valid_clipped_bbox(el, page_width, page_height)
-            if bbox is None or _is_nested_table_text(el, bbox, table_bboxes):
+            if (bbox is None or _is_nested_table_text(el, bbox, table_bboxes) or
+                    _is_composite_raster_background(
+                        el, bbox, elements, page_width, page_height
+                    )):
                 continue
             x0, y0, x1, y1 = [int(round(coord * scale)) for coord in bbox]
             x0, x1 = max(0, min(image_width - 1, x0)), max(0, min(image_width - 1, x1))
