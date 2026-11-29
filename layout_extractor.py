@@ -1,3 +1,4 @@
+import math
 import os
 import re
 import sys
@@ -23,6 +24,27 @@ _MAX_IMAGE_DATA_CACHE_ENTRIES = 128
 
 class LayoutExtractor:
     _TABLE_CAPTION_RE = re.compile(r"^(?:table|таблица|tab\.)\s*\d+|^(?:продолжение таблицы|continuation of table)\s*\d*", re.IGNORECASE)
+
+    @staticmethod
+    def _normalize_bbox(bbox, page_rect, min_size=0.01):
+        """Clip a bbox to the page and reject invalid or degenerate geometry."""
+        if not bbox or len(bbox) < 4:
+            return None
+        try:
+            coords = [float(value) for value in bbox[:4]]
+        except (TypeError, ValueError):
+            return None
+        if not all(math.isfinite(value) for value in coords):
+            return None
+        x0, x1 = sorted((coords[0], coords[2]))
+        y0, y1 = sorted((coords[1], coords[3]))
+        x0 = max(float(page_rect.x0), min(float(page_rect.x1), x0))
+        x1 = max(float(page_rect.x0), min(float(page_rect.x1), x1))
+        y0 = max(float(page_rect.y0), min(float(page_rect.y1), y0))
+        y1 = max(float(page_rect.y0), min(float(page_rect.y1), y1))
+        if x1 - x0 <= min_size or y1 - y0 <= min_size:
+            return None
+        return [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
     _FIGURE_CAPTION_RE = re.compile(r"^(?:figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+", re.IGNORECASE)
 
     @staticmethod
@@ -133,7 +155,10 @@ class LayoutExtractor:
 
     @classmethod
     def _text_element_from_lines(cls, block, lines):
-        spans = [span for line in lines for span in line.get("spans", [])]
+        content_lines = [line for line in lines if cls._line_text(line)]
+        geometry_lines = content_lines or lines
+        source_lines = content_lines or lines
+        spans = [span for line in source_lines for span in line.get("spans", [])]
         fonts = []
         unique_fonts = set()
         for span in spans:
@@ -143,8 +168,8 @@ class LayoutExtractor:
                 fonts.append({"name": span.get("font"), "size": round(span.get("size", 0), 2), "flags": span.get("flags")})
         return {
             "type": "unknown",
-            "bbox": cls._union_line_bbox(lines),
-            "text": " ".join(cls._line_text(line) for line in lines).strip() or None,
+            "bbox": cls._union_line_bbox(geometry_lines),
+            "text": " ".join(cls._line_text(line) for line in content_lines).strip() or None,
             "fonts": fonts,
             "font": fonts[0] if len(fonts) == 1 else fonts,
             "source": "pymupdf_text",
@@ -264,16 +289,24 @@ class LayoutExtractor:
         for d in drawings:
             if "rect" not in d:
                 continue
-            r = fitz.Rect(d["rect"])
-            if r.width > 0 or r.height > 0:
+            try:
+                r = fitz.Rect(d["rect"])
+            except (TypeError, ValueError):
+                continue
+            if (math.isfinite(r.x0) and math.isfinite(r.y0) and
+                    math.isfinite(r.x1) and math.isfinite(r.y1) and
+                    r.width > 0.01 and r.height > 0.01):
                 drawing_rects.append(r)
                 # Keep the primitive geometry needed by table-grid heuristics.
                 drawing_path_rects.append(r)
-        
+
         if drawing_rects:
-            clusters = LayoutExtractor._cluster_rects(drawing_rects, margin=10)
+            clusters = LayoutExtractor._cluster_rects(drawing_rects, margin=2)
             for cluster_bbox in clusters:
                 cluster_rect = fitz.Rect(cluster_bbox)
+                # Isolated hairlines are PDF decoration, not useful layout areas.
+                if cluster_rect.width <= 2 or cluster_rect.height <= 2:
+                    continue
                 paths = [
                     {"rect": [round(c, 2) for c in rect]}
                     for rect in drawing_path_rects
@@ -288,11 +321,29 @@ class LayoutExtractor:
                     "source": "pymupdf_drawing"
                 })
         
-        # 4. Пространственная сортировка (порядок чтения: сверху вниз, слева направо)
+        # 4. Normalize geometry and discard empty text artifacts before sorting.
+        normalized_elements = []
+        for element in raw_elements:
+            normalized_bbox = LayoutExtractor._normalize_bbox(element.get("bbox"), page.rect)
+            if normalized_bbox is None:
+                continue
+            element["bbox"] = normalized_bbox
+            if element.get("_source_bbox") is not None:
+                source_bbox = LayoutExtractor._normalize_bbox(element["_source_bbox"], page.rect)
+                if source_bbox is not None:
+                    element["_source_bbox"] = source_bbox
+            if element.get("_split_source_bbox") is not None:
+                source_bbox = LayoutExtractor._normalize_bbox(element["_split_source_bbox"], page.rect)
+                if source_bbox is not None:
+                    element["_split_source_bbox"] = source_bbox
+            normalized_elements.append(element)
+        raw_elements = normalized_elements
+
+        # 5. Пространственная сортировка (порядок чтения: сверху вниз, слева направо)
         # Используем допуск 5 пунктов по вертикали для объединения элементов в одну визуальную строку
         raw_elements.sort(key=lambda x: (round(x["bbox"][1] / 5) * 5, x["bbox"][0]))
-        
-        # 5. Присвоение ID и финальный формат
+
+        # 6. Присвоение ID и финальный формат
         elements = []
         page_number = getattr(page, "number", None)
         page_prefix = f"p{page_number + 1}" if isinstance(page_number, int) else "punknown"

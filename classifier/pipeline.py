@@ -2,6 +2,7 @@
 
 from typing import Dict, List, Any, Optional
 import copy
+import math
 import sys
 import os
 
@@ -26,6 +27,25 @@ def _stable_id_key(value: Any) -> tuple:
     return (3, str(value))
 
 
+def _normalize_page_bbox(bbox: Any, page_width: float, page_height: float) -> Optional[List[float]]:
+    """Normalize, clip, and validate a page-local bbox."""
+    if not bbox or len(bbox) < 4:
+        return None
+    try:
+        values = [float(value) for value in bbox[:4]]
+    except (TypeError, ValueError):
+        return None
+    if not all(math.isfinite(value) for value in values):
+        return None
+    x0, x1 = sorted((values[0], values[2]))
+    y0, y1 = sorted((values[1], values[3]))
+    x0, x1 = max(0.0, min(page_width, x0)), max(0.0, min(page_width, x1))
+    y0, y1 = max(0.0, min(page_height, y0)), max(0.0, min(page_height, y1))
+    if x1 - x0 <= 0.01 or y1 - y0 <= 0.01:
+        return None
+    return [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
+
+
 def _detect_table_regions(page, page_width: float, page_height: float) -> List[Dict[str, Any]]:
     """Detect and normalize table regions using PyMuPDF's find_tables()."""
     try:
@@ -37,7 +57,9 @@ def _detect_table_regions(page, page_width: float, page_height: float) -> List[D
     seen = set()
     for table in tables:
         # PyMuPDF already reports coordinates in the page coordinate system.
-        bbox = [round(float(value), 2) for value in table.bbox]
+        bbox = _normalize_page_bbox(table.bbox, page_width, page_height)
+        if bbox is None:
+            continue
         key = tuple(bbox)
         if key in seen:
             continue
@@ -402,6 +424,18 @@ def classify_page(page_elements: List[Dict[str, Any]], page_width: float, page_h
     # Build document profile if not provided
     if doc_profile is None and doc is not None:
         doc_profile = build_document_profile(doc)
+
+    normalized_elements = []
+    for element in page_elements:
+        bbox = _normalize_page_bbox(element.get("bbox"), page_width, page_height)
+        if bbox is None:
+            continue
+        if element.get("source") == "pymupdf_text" and not (element.get("text") or "").strip():
+            continue
+        normalized = element.copy()
+        normalized["bbox"] = bbox
+        normalized_elements.append(normalized)
+    page_elements = normalized_elements
     
     # Detect tables on the explicitly supplied current page. Never infer the
     # page from layout elements: LayoutExtractor elements are page-local.

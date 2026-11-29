@@ -616,7 +616,9 @@ def classify_figure(features: Dict[str, Any], element: Dict[str, Any], page_elem
 
 
 def classify_text(features: Dict[str, Any], element: Dict[str, Any]) -> Optional[ClassificationResult]:
-    """Default classification for text blocks."""
+    """Default classification for non-empty extracted text blocks only."""
+    if element.get("source") != "pymupdf_text" or not features.get("text", "").strip():
+        return None
     return ClassificationResult(
         type="text",
         method="default",
