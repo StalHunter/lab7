@@ -207,7 +207,7 @@ def main():
                 print(f"  Issues: {len(validation['issues'])} low-confidence elements")
         
         ocr_count = ocr_figure_images(processor.doc, classified_results)
-        print(f"\nOCR processed {ocr_count} figure images")
+        print(f"\nOCR recognized text in {ocr_count} text-only figures")
         _export_text_files(classified_results)
         _export_cutted_text_files()
 

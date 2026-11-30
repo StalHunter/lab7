@@ -1,4 +1,4 @@
-"""Run local Tesseract OCR on figure images detected in the classified PDF."""
+"""OCR text-heavy figure images detected in the classified PDF."""
 
 from __future__ import annotations
 
@@ -23,6 +23,11 @@ import fitz
 DEFAULT_LANGUAGE = "rus+eng"
 DEFAULT_DPI = 300
 MIN_OCR_CONFIDENCE = 40.0
+MIN_TEXT_FIGURE_DARK_RATIO = 0.015
+MAX_TEXT_FIGURE_DARK_RATIO = 0.18
+MIN_TEXT_FIGURE_WORDS = 30
+MIN_TEXT_FIGURE_LONG_LINES = 3
+MIN_TEXT_FIGURE_LINE_LENGTH = 45
 
 
 def _find_tesseract(executable: Optional[str] = None) -> str:
@@ -84,6 +89,61 @@ def _text_bbox_overlap_ratio(
         * max(0.0, min(image_bbox[3], y1) - max(image_bbox[1], y0))
     )
     return intersection / area
+
+
+def _image_bytes_for_figure(
+    pdf: fitz.Document,
+    page: fitz.Page,
+    element: Dict[str, object],
+    bbox: Tuple[float, float, float, float],
+    scale: float,
+) -> bytes:
+    metadata = element.get("image_metadata")
+    xref = element.get("xref")
+    if xref is None and isinstance(metadata, dict):
+        xref = metadata.get("xref")
+    if xref is not None:
+        if isinstance(xref, bool) or not isinstance(xref, int) or xref < 0:
+            raise ValueError(f"Invalid image xref: {xref!r}")
+        if xref > 0:
+            image_data = pdf.extract_image(xref).get("image")
+            if not isinstance(image_data, bytes):
+                raise RuntimeError(f"PDF image {xref} has no extractable image data")
+            return image_data
+
+    pixmap = page.get_pixmap(
+        matrix=fitz.Matrix(scale, scale),
+        clip=fitz.Rect(*bbox),
+        alpha=False,
+    )
+    return pixmap.tobytes("png")
+
+
+def _text_figure_dark_ratio(image_data: bytes) -> float:
+    from PIL import Image, ImageOps
+
+    with Image.open(io.BytesIO(image_data)) as source:
+        rgba = ImageOps.exif_transpose(source).convert("RGBA")
+        background = Image.new("RGBA", rgba.size, "white")
+        grayscale = ImageOps.grayscale(Image.alpha_composite(background, rgba))
+        total_pixels = grayscale.width * grayscale.height
+        return sum(grayscale.histogram()[:100]) / total_pixels
+
+
+def _has_text_figure_ink(image_data: bytes) -> bool:
+    """Reject images whose pixel density is inconsistent with printed text."""
+    dark_ratio = _text_figure_dark_ratio(image_data)
+    return MIN_TEXT_FIGURE_DARK_RATIO <= dark_ratio <= MAX_TEXT_FIGURE_DARK_RATIO
+
+
+def _is_text_figure(ocr_text: str) -> bool:
+    """Require paragraph-like OCR output instead of short interface labels."""
+    lines = [line.strip() for line in ocr_text.splitlines() if line.strip()]
+    return (
+        len(ocr_text.split()) >= MIN_TEXT_FIGURE_WORDS
+        and sum(len(line) >= MIN_TEXT_FIGURE_LINE_LENGTH for line in lines)
+        >= MIN_TEXT_FIGURE_LONG_LINES
+    )
 
 
 def _remove_duplicate_ocr_lines(ocr_text: str, existing_texts: List[str]) -> str:
@@ -198,7 +258,7 @@ def ocr_figure_images(
     dpi: int = DEFAULT_DPI,
     executable: Optional[str] = None,
 ) -> int:
-    """Attach OCR text to figure image elements, leaving tables untouched."""
+    """Attach OCR only to text-heavy figure images, leaving tables/screenshots untouched."""
     pages = classified_results.get("pages")
     if not isinstance(pages, list):
         raise ValueError("Classified results must contain a pages list")
@@ -225,8 +285,14 @@ def ocr_figure_images(
     if dpi <= 0:
         raise ValueError("OCR render DPI must be positive")
 
+    from visualizer import _is_composite_raster_background
+
     tesseract = _find_tesseract(executable)
     scale = dpi / 72.0
+    for _, element in figure_elements:
+        for key in ("ocr_text", "ocr_engine", "ocr_language", "ocr_skipped_reason"):
+            element.pop(key, None)
+
     for page_data, element in figure_elements:
         page_number = page_data.get("page")
         if (
@@ -239,16 +305,29 @@ def ocr_figure_images(
 
         page = pdf[page_number - 1]
         bbox = _validated_bbox(element.get("bbox"), page)
-        pixmap = page.get_pixmap(
-            matrix=fitz.Matrix(scale, scale),
-            clip=fitz.Rect(*bbox),
-            alpha=False,
-        )
-        image_data = pixmap.tobytes("png")
+        elements = page_data["elements"]
+        if _is_composite_raster_background(
+            element,
+            bbox,
+            elements,
+            float(page.rect.width),
+            float(page.rect.height),
+        ):
+            element["ocr_skipped_reason"] = "composite_raster_background"
+            continue
+
+        image_data = _image_bytes_for_figure(pdf, page, element, bbox, scale)
+        if not _has_text_figure_ink(image_data):
+            element["ocr_skipped_reason"] = "not_text_only_figure"
+            continue
         ocr_text = _run_tesseract(image_data, tesseract, language)
+        if not _is_text_figure(ocr_text):
+            element["ocr_skipped_reason"] = "not_text_only_figure"
+            continue
+
         existing_texts = [
             other["text"]
-            for other in page_data["elements"]
+            for other in elements
             if (
                 isinstance(other, dict)
                 and other.get("source") == "pymupdf_text"
@@ -256,7 +335,11 @@ def ocr_figure_images(
                 and _text_bbox_overlap_ratio(other.get("bbox"), bbox) >= 0.4
             )
         ]
-        element["ocr_text"] = _remove_duplicate_ocr_lines(ocr_text, existing_texts)
+        filtered_text = _remove_duplicate_ocr_lines(ocr_text, existing_texts)
+        if not filtered_text:
+            element["ocr_skipped_reason"] = "already_in_native_text"
+            continue
+        element["ocr_text"] = filtered_text
         element["ocr_engine"] = "tesseract"
         element["ocr_language"] = language
 
@@ -279,4 +362,11 @@ def ocr_figure_images(
             nested_ocr_texts,
         )
 
-    return len(figure_elements)
+    for _, element in figure_elements:
+        if not element.get("ocr_text"):
+            element.pop("ocr_text", None)
+            element.pop("ocr_engine", None)
+            element.pop("ocr_language", None)
+            element.setdefault("ocr_skipped_reason", "duplicate_nested_image_text")
+
+    return sum(bool(element.get("ocr_text")) for _, element in figure_elements)
