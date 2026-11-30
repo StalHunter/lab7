@@ -14,6 +14,7 @@ from classifier.pipeline import classify_page
 from classifier.paddle_table_ocr import extract_table_text as extract_raster_table_text
 from classifier.validate import validate_classification, get_classification_summary
 from region_exporter import export_region_images
+
 from tesseract_ocr import ocr_figure_images
 
 def _replace_page_elements(page_results_by_index, page_index, classified_elements):
@@ -217,6 +218,7 @@ def _export_text_files(classified_results, output_dir="output", doc=None):
                 if classification_type not in excluded_main_types and not in_table:
                     main_text.append((page.get("page", 0), element.get("order", 0), text))
 
+            # Вставляем OCR-текст фигур в общий поток согласно порядку элементов страницы.
             ocr_text = element.get("ocr_text")
             if (
                 element.get("source") == "pymupdf_image"
@@ -352,6 +354,7 @@ def main():
             if validation['issues']:
                 print(f"  Issues: {len(validation['issues'])} low-confidence elements")
         
+        # Запускаем OCR до экспорта, чтобы распознанный текст попал в итоговый TXT.
         ocr_count = ocr_figure_images(processor.doc, classified_results)
         print(f"\nOCR recognized text in {ocr_count} text-only figures")
         _export_text_files(classified_results, doc=processor.doc)
