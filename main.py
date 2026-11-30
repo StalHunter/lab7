@@ -34,13 +34,12 @@ def _bbox_intersection_ratio(first, second):
 
 
 def _export_text_files(classified_results, output_dir="output"):
-    """Export main text and picture/table-related text in reading order."""
+    """Export main text, including OCR from text figures, in reading order."""
     excluded_main_types = {
         "table_caption", "table", "figure", "figure_caption",
         "page_number", "running_header",
     }
     main_text = []
-    merged_text = []
     picture_table_text = []
 
     for page in classified_results.get("pages", []):
@@ -67,7 +66,6 @@ def _export_text_files(classified_results, output_dir="output"):
                 if classification_type not in excluded_main_types and not in_table:
                     record = (page.get("page", 0), element.get("order", 0), text)
                     main_text.append(record)
-                    merged_text.append(record)
             ocr_text = element.get("ocr_text")
             if (
                 element.get("source") == "pymupdf_image"
@@ -75,20 +73,17 @@ def _export_text_files(classified_results, output_dir="output"):
                 and isinstance(ocr_text, str)
                 and ocr_text.strip()
             ):
-                merged_text.append(
+                main_text.append(
                     (page.get("page", 0), element.get("order", 0), ocr_text.strip())
                 )
 
     main_text.sort(key=lambda item: (item[0], item[1]))
-    merged_text.sort(key=lambda item: (item[0], item[1]))
     picture_table_text.sort(key=lambda item: (item[0], item[1]))
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "text_no_pict_table.txt"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(item[2] for item in main_text))
     with open(os.path.join(output_dir, "pict_и_table.txt"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(item[2] for item in picture_table_text))
-    with open(os.path.join(output_dir, "text_with_figure_ocr.txt"), "w", encoding="utf-8") as handle:
-        handle.write("\n".join(item[2] for item in merged_text))
 
 
 def _export_cutted_text_files(output_dir="output"):
