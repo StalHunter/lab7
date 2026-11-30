@@ -13,6 +13,7 @@ from visualizer import Visualizer
 from classifier.pipeline import classify_page
 from classifier.validate import validate_classification, get_classification_summary
 from region_exporter import export_region_images
+from tesseract_ocr import ocr_figure_images
 
 def _replace_page_elements(page_results_by_index, page_index, classified_elements):
     """Replace a page's complete element list after classification."""
@@ -39,6 +40,7 @@ def _export_text_files(classified_results, output_dir="output"):
         "page_number", "running_header",
     }
     main_text = []
+    merged_text = []
     picture_table_text = []
 
     for page in classified_results.get("pages", []):
@@ -54,25 +56,39 @@ def _export_text_files(classified_results, output_dir="output"):
         )
         for element in ordered_elements:
             text = element.get("text")
-            if not isinstance(text, str) or not text.strip():
-                continue
             classification_type = element.get("classification", {}).get("type")
-            in_table = any(
-                _bbox_intersection_ratio(element.get("bbox"), table_bbox) >= 0.5
-                for table_bbox in table_bboxes
-            )
-            if classification_type in {"table_caption", "figure_caption"} or in_table:
-                picture_table_text.append((page.get("page", 0), element.get("order", 0), text))
-            if classification_type not in excluded_main_types and not in_table:
-                main_text.append((page.get("page", 0), element.get("order", 0), text))
+            if isinstance(text, str) and text.strip():
+                in_table = any(
+                    _bbox_intersection_ratio(element.get("bbox"), table_bbox) >= 0.5
+                    for table_bbox in table_bboxes
+                )
+                if classification_type in {"table_caption", "figure_caption"} or in_table:
+                    picture_table_text.append((page.get("page", 0), element.get("order", 0), text))
+                if classification_type not in excluded_main_types and not in_table:
+                    record = (page.get("page", 0), element.get("order", 0), text)
+                    main_text.append(record)
+                    merged_text.append(record)
+            ocr_text = element.get("ocr_text")
+            if (
+                element.get("source") == "pymupdf_image"
+                and classification_type == "figure"
+                and isinstance(ocr_text, str)
+                and ocr_text.strip()
+            ):
+                merged_text.append(
+                    (page.get("page", 0), element.get("order", 0), ocr_text.strip())
+                )
 
     main_text.sort(key=lambda item: (item[0], item[1]))
+    merged_text.sort(key=lambda item: (item[0], item[1]))
     picture_table_text.sort(key=lambda item: (item[0], item[1]))
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "text_no_pict_table.txt"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(item[2] for item in main_text))
     with open(os.path.join(output_dir, "pict_и_table.txt"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(item[2] for item in picture_table_text))
+    with open(os.path.join(output_dir, "text_with_figure_ocr.txt"), "w", encoding="utf-8") as handle:
+        handle.write("\n".join(item[2] for item in merged_text))
 
 
 def _export_cutted_text_files(output_dir="output"):
@@ -190,6 +206,8 @@ def main():
             if validation['issues']:
                 print(f"  Issues: {len(validation['issues'])} low-confidence elements")
         
+        ocr_count = ocr_figure_images(processor.doc, classified_results)
+        print(f"\nOCR processed {ocr_count} figure images")
         _export_text_files(classified_results)
         _export_cutted_text_files()
 
