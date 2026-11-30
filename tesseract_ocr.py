@@ -1,4 +1,4 @@
-"""OCR text-heavy figure images detected in the classified PDF."""
+"""Распознавание текста на изображениях фигур, выявленных при классификации PDF."""
 
 from __future__ import annotations
 
@@ -84,6 +84,7 @@ def _text_bbox_overlap_ratio(
     area = max(0.0, x1 - x0) * max(0.0, y1 - y0)
     if area == 0:
         return 0.0
+    # Доля площади текстового блока, которая перекрывается изображением.
     intersection = (
         max(0.0, min(image_bbox[2], x1) - max(image_bbox[0], x0))
         * max(0.0, min(image_bbox[3], y1) - max(image_bbox[1], y0))
@@ -131,13 +132,13 @@ def _text_figure_dark_ratio(image_data: bytes) -> float:
 
 
 def _has_text_figure_ink(image_data: bytes) -> bool:
-    """Reject images whose pixel density is inconsistent with printed text."""
+    """Отклоняет изображения с плотностью пикселей, нехарактерной для печатного текста."""
     dark_ratio = _text_figure_dark_ratio(image_data)
     return MIN_TEXT_FIGURE_DARK_RATIO <= dark_ratio <= MAX_TEXT_FIGURE_DARK_RATIO
 
 
 def _is_text_figure(ocr_text: str) -> bool:
-    """Require paragraph-like OCR output instead of short interface labels."""
+    """Проверяет, похож ли результат OCR на абзац, а не на короткие подписи интерфейса."""
     lines = [line.strip() for line in ocr_text.splitlines() if line.strip()]
     return (
         len(ocr_text.split()) >= MIN_TEXT_FIGURE_WORDS
@@ -147,6 +148,7 @@ def _is_text_figure(ocr_text: str) -> bool:
 
 
 def _remove_duplicate_ocr_lines(ocr_text: str, existing_texts: List[str]) -> str:
+    # Убираем знаки пунктуации, чтобы сравнивать строки устойчиво к ошибкам OCR.
     normalized_existing = [
         re.sub(r"[\W_]+", "", text.casefold())
         for text in existing_texts
@@ -161,6 +163,7 @@ def _remove_duplicate_ocr_lines(ocr_text: str, existing_texts: List[str]) -> str
                     duplicate = True
                     break
                 if len(normalized_line) >= 12:
+                    # Частичное совпадение учитывает ошибки распознавания.
                     match_size = SequenceMatcher(
                         None,
                         normalized_line,
@@ -226,6 +229,7 @@ def _run_tesseract(
     if not reader.fieldnames or not required_columns.issubset(reader.fieldnames):
         raise RuntimeError("Tesseract returned TSV with an unexpected format")
 
+    # TSV содержит отдельные слова: собираем их в строки и сортируем по координатам.
     lines: Dict[Tuple[int, int, int], List[Tuple[int, str]]] = {}
     line_tops: Dict[Tuple[int, int, int], int] = {}
     for row in reader:
@@ -258,12 +262,13 @@ def ocr_figure_images(
     dpi: int = DEFAULT_DPI,
     executable: Optional[str] = None,
 ) -> int:
-    """Attach OCR only to text-heavy figure images, leaving tables/screenshots untouched."""
+    """Распознаёт текст только на текстовых фигурах, пропуская таблицы и скриншоты."""
     pages = classified_results.get("pages")
     if not isinstance(pages, list):
         raise ValueError("Classified results must contain a pages list")
 
     figure_elements: List[Tuple[Dict[str, object], Dict[str, object]]] = []
+    # Отбираем только растровые элементы, классифицированные как фигуры.
     for page_data in pages:
         if not isinstance(page_data, dict):
             continue
@@ -347,6 +352,7 @@ def ocr_figure_images(
         parent_bbox = parent.get("bbox")
         if not isinstance(parent_bbox, (list, tuple)) or len(parent_bbox) != 4:
             continue
+        # Убираем из родителя OCR-текст, уже распознанный во вложенных изображениях.
         nested_ocr_texts = [
             child["ocr_text"]
             for child_page, child in figure_elements
