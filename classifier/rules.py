@@ -156,6 +156,23 @@ def classify_table_caption(features: Dict[str, Any], element: Dict[str, Any],
             matched = True
             score += 0.5
             break
+
+    if not matched and re.match(
+        r'^(figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+\b.*\b(tables?|таблиц\w*)\b',
+        text_lower,
+    ):
+        associated_raster_table = any(
+            other.get("source") == "pymupdf_image"
+            and other.get("_raster_table_candidate", {}).get("status")
+            == "probable_raster_table"
+            and element.get("id")
+            in other.get("_raster_table_candidate", {}).get("caption_ids", [])
+            for other in page_elements
+        )
+        if associated_raster_table:
+            evidence.append("Figure-style caption explicitly describes an associated raster table")
+            matched = True
+            score += 0.5
     
     if not matched:
         # Check for continuation patterns like "Продолжение таблицы 9"

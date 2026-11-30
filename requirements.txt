@@ -1,4 +1,7 @@
 pymupdf==1.28.2
-opencv-python==5.1.0
+opencv-contrib-python==4.10.0.84
 Pillow==12.3.0
 numpy==2.2.6
+paddlepaddle==3.2.0
+paddleocr==3.7.0
+paddlex[ocr]==3.7.2
