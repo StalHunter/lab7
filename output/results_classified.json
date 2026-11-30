@@ -3563,10 +3563,8 @@
           "id": 5,
           "order": 5,
           "_raster_table_candidate": {
-            "status": "ordinary_figure",
-            "caption_ids": [
-              7
-            ],
+            "status": "probable_raster_table",
+            "caption_ids": [],
             "image_metadata": {
               "status": "available",
               "xref": 59,
@@ -3619,20 +3617,24 @@
               ]
             },
             "evidence": [
-              "figure_caption_association"
+              "nearby_text_references_figure_as_table",
+              "repeated_rows_and_columns_with_coherent_grid"
             ],
-            "analysis_method": "raster-geometry-v3"
+            "analysis_method": "raster-geometry-v3",
+            "description_ids": [
+              4
+            ]
           },
           "classification": {
-            "type": "figure",
+            "type": "table",
             "method": "heuristic",
-            "heuristic_score": 0.9,
+            "heuristic_score": 0.85,
             "evidence": [
-              "Extracted as image from PDF"
+              "Image has a probable raster-table candidate",
+              "nearby_text_references_figure_as_table",
+              "repeated_rows_and_columns_with_coherent_grid"
             ],
-            "linked_elements": [
-              7
-            ],
+            "linked_elements": [],
             "features": {
               "bbox": [
                 173.87,
@@ -3647,8 +3649,7 @@
               "x_center_norm": 0.5142461746977208,
               "y_center_norm": 0.5281649912165264
             }
-          },
-          "ocr_skipped_reason": "not_text_only_figure"
+          }
         },
         {
           "type": "unknown",
@@ -3694,9 +3695,7 @@
               "Matches figure caption pattern: '^(figure|рисунок|fig\\.|рис\\.)\\s*\\d+'",
               "Near image element (vertical distance: 40.6)"
             ],
-            "linked_elements": [
-              5
-            ],
+            "linked_elements": [],
             "features": {
               "bbox": [
                 237.53,
@@ -12264,9 +12263,9 @@
             56.52,
             311.32,
             506.85,
-            366.48
+            338.4
           ],
-          "text": "Список методов, которые поддерживают множества, приведен в справочнике [6], некоторые из них приведены в таблице 5, где  set1  и  set2  – множества. Таблица 5 –  Методы множеств",
+          "text": "Список методов, которые поддерживают множества, приведен в справочнике [6], некоторые из них приведены в таблице 5, где  set1  и  set2  – множества.",
           "fonts": [
             {
               "name": "TimesNewRomanPSMT",
@@ -12277,6 +12276,111 @@
               "name": "CourierNewPSMT",
               "size": 12.0,
               "flags": 12
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "CourierNewPSMT",
+              "size": 12.0,
+              "flags": 12
+            }
+          ],
+          "source": "pymupdf_text",
+          "_source_bbox": [
+            56.52,
+            311.32,
+            506.85,
+            366.48
+          ],
+          "id": "p9::8::split-1",
+          "order": 9,
+          "source_element_id": 8,
+          "source_bbox": [
+            56.52,
+            311.32,
+            506.85,
+            366.48
+          ],
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                56.52,
+                311.32,
+                506.85,
+                338.4
+              ],
+              "width": 450.33000000000004,
+              "height": 27.079999999999984,
+              "bbox_width_ratio": 0.7785788053107338,
+              "bbox_height_ratio": 0.03293923047831955,
+              "area": 12194.936399999993,
+              "aspect_ratio": 16.629615952732657,
+              "x_center_norm": 0.4870072408543824,
+              "y_center_norm": 0.3951491289950848,
+              "x0_norm": 0.09771783819901556,
+              "y0_norm": 0.378679513755925,
+              "x1_norm": 0.8762966435097493,
+              "y1_norm": 0.41161874423424455,
+              "text": "Список методов, которые поддерживают множества, приведен в справочнике [6], некоторые из них приведены в таблице 5, где  set1  и  set2  – множества.",
+              "text_length": 148,
+              "word_count": 22,
+              "char_density": 12.136184654476763,
+              "font_count": 2,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7142857142857143,
+              "font_family_diversity": 2,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": true,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.02702702702702703,
+              "special_char_ratio": 0.05405405405405406,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            56.52,
+            352.96,
+            223.25,
+            366.48
+          ],
+          "text": "Таблица 5 –  Методы множеств",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
             },
             {
               "name": "TimesNewRomanPS-BoldMT",
@@ -12291,51 +12395,61 @@
               "flags": 4
             },
             {
-              "name": "CourierNewPSMT",
-              "size": 12.0,
-              "flags": 12
-            },
-            {
               "name": "TimesNewRomanPS-BoldMT",
               "size": 12.0,
               "flags": 20
             }
           ],
           "source": "pymupdf_text",
-          "id": 8,
-          "order": 9,
+          "_source_bbox": [
+            56.52,
+            311.32,
+            506.85,
+            366.48
+          ],
+          "id": "p9::8::split-2",
+          "order": 10,
+          "source_element_id": 8,
+          "source_bbox": [
+            56.52,
+            311.32,
+            506.85,
+            366.48
+          ],
           "classification": {
-            "type": "text",
-            "method": "default",
+            "type": "table_caption",
+            "method": "heuristic",
             "heuristic_score": 0.5,
             "evidence": [
-              "Default text block classification"
+              "Matches table caption pattern: '^(table|таблица)\\s*\\d+'"
             ],
-            "linked_elements": [],
+            "linked_elements": [
+              9
+            ],
             "features": {
               "bbox": [
                 56.52,
-                311.32,
-                506.85,
+                352.96,
+                223.25,
                 366.48
               ],
-              "width": 450.33000000000004,
-              "height": 55.160000000000025,
-              "bbox_width_ratio": 0.7785788053107338,
-              "bbox_height_ratio": 0.0670948284041399,
-              "area": 24840.202800000014,
-              "aspect_ratio": 8.164068165337198,
-              "x_center_norm": 0.4870072408543824,
-              "y_center_norm": 0.4122269279579949,
+              "width": 166.73,
+              "height": 13.520000000000039,
+              "bbox_width_ratio": 0.2882607070580655,
+              "bbox_height_ratio": 0.01644528789020982,
+              "area": 2254.1896000000065,
+              "aspect_ratio": 12.33210059171594,
+              "x_center_norm": 0.24184819172804828,
+              "y_center_norm": 0.43755169821496004,
               "x0_norm": 0.09771783819901556,
-              "y0_norm": 0.378679513755925,
-              "x1_norm": 0.8762966435097493,
+              "y0_norm": 0.42932905426985507,
+              "x1_norm": 0.38597854525708103,
               "y1_norm": 0.4457743421600649,
-              "text": "Список методов, которые поддерживают множества, приведен в справочнике [6], некоторые из них приведены в таблице 5, где  set1  и  set2  – множества. Таблица 5 –  Методы множеств",
-              "text_length": 177,
-              "word_count": 27,
-              "char_density": 7.12554568998929,
-              "font_count": 3,
+              "text": "Таблица 5 –  Методы множеств",
+              "text_length": 28,
+              "word_count": 5,
+              "char_density": 12.421315403105364,
+              "font_count": 2,
               "primary_font_name": "TimesNewRomanPSMT",
               "primary_font_size": 12.0,
               "primary_font_flags": 4,
@@ -12348,7 +12462,7 @@
               "is_larger_than_body": false,
               "is_smaller_than_body": false,
               "size_percentile": 0.7142857142857143,
-              "font_family_diversity": 3,
+              "font_family_diversity": 2,
               "font_size_variance": 0.0,
               "starts_with_number": false,
               "starts_with_bullet": false,
@@ -12358,8 +12472,8 @@
               "has_formula_pattern": false,
               "is_all_caps": false,
               "is_title_case": false,
-              "digit_ratio": 0.02824858757062147,
-              "special_char_ratio": 0.05084745762711865,
+              "digit_ratio": 0.03571428571428571,
+              "special_char_ratio": 0.03571428571428571,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -12579,7 +12693,7 @@
           ],
           "source": "pymupdf_drawing",
           "id": 9,
-          "order": 10,
+          "order": 11,
           "_table_regions": [
             {
               "bbox": [
@@ -12601,7 +12715,9 @@
               "Overlaps with 1 detected table region(s)",
               "Drawing forms line grid: 12 lines, 16 intersections, coherence 0.84"
             ],
-            "linked_elements": [],
+            "linked_elements": [
+              "p9::8::split-2"
+            ],
             "features": {
               "bbox": [
                 56.64,
@@ -12679,7 +12795,7 @@
             432.86
           ],
           "id": "p9::10::split-1",
-          "order": 11,
+          "order": 12,
           "source_element_id": 10,
           "source_bbox": [
             56.64,
@@ -12799,7 +12915,7 @@
             432.86
           ],
           "id": "p9::10::split-2",
-          "order": 12,
+          "order": 13,
           "source_element_id": 10,
           "source_bbox": [
             56.64,
@@ -12933,10 +13049,11 @@
           },
           "image_placement_index": 0,
           "id": 11,
-          "order": 13,
+          "order": 14,
           "_raster_table_candidate": {
-            "status": "ordinary_figure",
+            "status": "ambiguous_image",
             "caption_ids": [
+              "p9::8::split-2",
               13
             ],
             "image_metadata": {
@@ -12991,7 +13108,9 @@
               ]
             },
             "evidence": [
-              "figure_caption_association"
+              "table_caption_above_with_horizontal_alignment",
+              "figure_caption_association",
+              "conflicting_caption_types"
             ],
             "analysis_method": "raster-geometry-v3"
           },
@@ -13045,7 +13164,7 @@
           },
           "source": "pymupdf_text",
           "id": 13,
-          "order": 15,
+          "order": 16,
           "classification": {
             "type": "figure_caption",
             "method": "heuristic",
@@ -13155,7 +13274,7 @@
           ],
           "source": "pymupdf_text",
           "id": 14,
-          "order": 16,
+          "order": 17,
           "classification": {
             "type": "text",
             "method": "default",
@@ -13240,7 +13359,7 @@
           },
           "source": "pymupdf_text",
           "id": 15,
-          "order": 17,
+          "order": 18,
           "classification": {
             "type": "text",
             "method": "default",
@@ -13325,7 +13444,7 @@
           },
           "source": "pymupdf_text",
           "id": 16,
-          "order": 18,
+          "order": 19,
           "classification": {
             "type": "text",
             "method": "default",
@@ -13410,7 +13529,7 @@
           },
           "source": "pymupdf_text",
           "id": 17,
-          "order": 19,
+          "order": 20,
           "classification": {
             "type": "text",
             "method": "default",
@@ -13495,7 +13614,7 @@
           },
           "source": "pymupdf_text",
           "id": 18,
-          "order": 20,
+          "order": 21,
           "classification": {
             "type": "text",
             "method": "default",
@@ -13580,7 +13699,7 @@
           },
           "source": "pymupdf_text",
           "id": 19,
-          "order": 21,
+          "order": 22,
           "classification": {
             "type": "page_number",
             "method": "heuristic",
@@ -14505,39 +14624,40 @@
         {
           "type": "unknown",
           "bbox": [
-            56.52,
+            56.64,
             467.65,
             542.0,
-            513.14
+            496.99
           ],
-          "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии. Пример в таблице 8. Таблица 8 – Пример",
+          "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии. Пример в таблице 8.",
           "fonts": [
             {
               "name": "ArialMT",
               "size": 12.0,
               "flags": 0
-            },
-            {
-              "name": "TimesNewRomanPS-BoldMT",
-              "size": 12.0,
-              "flags": 20
             }
           ],
-          "font": [
-            {
-              "name": "ArialMT",
-              "size": 12.0,
-              "flags": 0
-            },
-            {
-              "name": "TimesNewRomanPS-BoldMT",
-              "size": 12.0,
-              "flags": 20
-            }
-          ],
+          "font": {
+            "name": "ArialMT",
+            "size": 12.0,
+            "flags": 0
+          },
           "source": "pymupdf_text",
-          "id": 8,
+          "_source_bbox": [
+            56.52,
+            467.65,
+            542.0,
+            528.98
+          ],
+          "id": "p10::8::split-1",
           "order": 10,
+          "source_element_id": 8,
+          "source_bbox": [
+            56.52,
+            467.65,
+            542.0,
+            528.98
+          ],
           "classification": {
             "type": "text",
             "method": "default",
@@ -14548,28 +14668,28 @@
             "linked_elements": [],
             "features": {
               "bbox": [
-                56.52,
+                56.64,
                 467.65,
                 542.0,
-                513.14
+                496.99
               ],
-              "width": 485.48,
-              "height": 45.49000000000001,
-              "bbox_width_ratio": 0.8393498954150401,
-              "bbox_height_ratio": 0.05533255518680789,
-              "area": 22084.485200000006,
-              "aspect_ratio": 10.672235656188171,
-              "x_center_norm": 0.5173927859065356,
-              "y_center_norm": 0.5965005144171169,
-              "x0_norm": 0.09771783819901556,
+              "width": 485.36,
+              "height": 29.340000000000032,
+              "bbox_width_ratio": 0.8391424265441293,
+              "bbox_height_ratio": 0.03568822090967124,
+              "area": 14240.462400000017,
+              "aspect_ratio": 16.542603953646882,
+              "x_center_norm": 0.517496520341991,
+              "y_center_norm": 0.5866783472785486,
+              "x0_norm": 0.0979253070699264,
               "y0_norm": 0.5688342368237129,
               "x1_norm": 0.9370677336140556,
-              "y1_norm": 0.6241667920105208,
-              "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии. Пример в таблице 8. Таблица 8 – Пример",
-              "text_length": 111,
-              "word_count": 15,
-              "char_density": 5.026152930202782,
-              "font_count": 2,
+              "y1_norm": 0.6045224577333842,
+              "text": "Таблицы могу содержать горизонтальные, вертикальные, диагональные линии. Пример в таблице 8.",
+              "text_length": 92,
+              "word_count": 11,
+              "char_density": 6.460464373684937,
+              "font_count": 1,
               "primary_font_name": "ArialMT",
               "primary_font_size": 12.0,
               "primary_font_flags": 0,
@@ -14582,7 +14702,107 @@
               "is_larger_than_body": false,
               "is_smaller_than_body": false,
               "size_percentile": 0.7142857142857143,
-              "font_family_diversity": 2,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": true,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.010869565217391304,
+              "special_char_ratio": 0.043478260869565216,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            56.52,
+            499.86,
+            170.18,
+            513.14
+          ],
+          "text": "Таблица 8 – Пример",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPS-BoldMT",
+            "size": 12.0,
+            "flags": 20
+          },
+          "source": "pymupdf_text",
+          "_source_bbox": [
+            56.52,
+            467.65,
+            542.0,
+            528.98
+          ],
+          "id": "p10::8::split-2",
+          "order": 11,
+          "source_element_id": 8,
+          "source_bbox": [
+            56.52,
+            467.65,
+            542.0,
+            528.98
+          ],
+          "classification": {
+            "type": "table_caption",
+            "method": "heuristic",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Matches table caption pattern: '^(table|таблица)\\s*\\d+'"
+            ],
+            "linked_elements": [
+              9
+            ],
+            "features": {
+              "bbox": [
+                56.52,
+                499.86,
+                170.18,
+                513.14
+              ],
+              "width": 113.66,
+              "height": 13.279999999999973,
+              "bbox_width_ratio": 0.1965075988977372,
+              "bbox_height_ratio": 0.016153359702809563,
+              "area": 1509.4047999999968,
+              "aspect_ratio": 8.558734939759054,
+              "x_center_norm": 0.19597163764788417,
+              "y_center_norm": 0.616090112159116,
+              "x0_norm": 0.09771783819901556,
+              "y0_norm": 0.6080134323077113,
+              "x1_norm": 0.29422543709675275,
+              "y1_norm": 0.6241667920105208,
+              "text": "Таблица 8 – Пример",
+              "text_length": 18,
+              "word_count": 4,
+              "char_density": 11.925230395451266,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPS-BoldMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 20,
+              "is_bold": true,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7142857142857143,
+              "font_family_diversity": 1,
               "font_size_variance": 0.0,
               "starts_with_number": false,
               "starts_with_bullet": false,
@@ -14591,9 +14811,9 @@
               "has_code_pattern": false,
               "has_formula_pattern": false,
               "is_all_caps": false,
-              "is_title_case": false,
-              "digit_ratio": 0.018018018018018018,
-              "special_char_ratio": 0.04504504504504504,
+              "is_title_case": true,
+              "digit_ratio": 0.05555555555555555,
+              "special_char_ratio": 0.05555555555555555,
               "looks_like_page_number": false,
               "looks_like_running_header": false
             }
@@ -14981,7 +15201,7 @@
           ],
           "source": "pymupdf_drawing",
           "id": 9,
-          "order": 11,
+          "order": 12,
           "_table_regions": [
             {
               "bbox": [
@@ -15003,7 +15223,9 @@
               "Overlaps with 1 detected table region(s)",
               "Drawing forms line grid: 24 lines, 36 intersections, coherence 0.75"
             ],
-            "linked_elements": [],
+            "linked_elements": [
+              "p10::8::split-2"
+            ],
             "features": {
               "bbox": [
                 56.88,
@@ -15053,7 +15275,7 @@
           },
           "source": "pymupdf_text",
           "id": 10,
-          "order": 12,
+          "order": 13,
           "classification": {
             "type": "text",
             "method": "default",
@@ -15138,7 +15360,7 @@
           },
           "source": "pymupdf_text",
           "id": 11,
-          "order": 13,
+          "order": 14,
           "classification": {
             "type": "text",
             "method": "default",
@@ -15223,7 +15445,7 @@
           },
           "source": "pymupdf_text",
           "id": 12,
-          "order": 14,
+          "order": 15,
           "classification": {
             "type": "text",
             "method": "default",
@@ -15308,7 +15530,7 @@
           },
           "source": "pymupdf_text",
           "id": 13,
-          "order": 15,
+          "order": 16,
           "classification": {
             "type": "text",
             "method": "default",
@@ -15393,7 +15615,7 @@
           },
           "source": "pymupdf_text",
           "id": 14,
-          "order": 16,
+          "order": 17,
           "classification": {
             "type": "text",
             "method": "default",
@@ -15478,7 +15700,7 @@
           },
           "source": "pymupdf_text",
           "id": 15,
-          "order": 17,
+          "order": 18,
           "classification": {
             "type": "page_number",
             "method": "heuristic",
