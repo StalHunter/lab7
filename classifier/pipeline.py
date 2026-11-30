@@ -177,10 +177,26 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
 
     table_re = re.compile(r"^(?:table|таблица|tab\.)\s*\d+|^(?:продолжение таблицы|continuation of table)\s*\d*", re.I)
     figure_re = re.compile(r"^(?:figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+", re.I)
+    figure_table_re = re.compile(
+        r"^(?:figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+\b.*\b(?:tables?|таблиц\w*)\b",
+        re.I,
+    )
+    table_reference_re = re.compile(
+        r"\b(?:figure|рисунок|fig\.|рис\.)\s*\d+\b.*\b(?:tables?|таблиц\w*)\b",
+        re.I,
+    )
     table_captions = [e for e in elements if e.get("source") == "pymupdf_text" and
-                      table_re.search((e.get("text") or "").strip())]
+                      (table_re.search((e.get("text") or "").strip()) or
+                       figure_table_re.search((e.get("text") or "").strip()))]
+    table_references = [
+        e for e in elements
+        if e.get("source") == "pymupdf_text"
+        and e not in table_captions
+        and table_reference_re.search((e.get("text") or "").strip())
+    ]
     figure_captions = [e for e in elements if e.get("source") == "pymupdf_text" and
-                       figure_re.search((e.get("text") or "").strip())]
+                       figure_re.search((e.get("text") or "").strip()) and
+                       not figure_table_re.search((e.get("text") or "").strip())]
     images = [e for e in elements if e.get("source") == "pymupdf_image"]
 
     def bbox(e):
@@ -222,6 +238,25 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
         assigned_images.add(image_id)
         selected[image_id] = caption
 
+    reference_pairs = []
+    for reference in table_references:
+        for image in images:
+            score = pair_score(reference, image)
+            if score is not None:
+                reference_pairs.append(
+                    (score, reference.get("id"), image.get("id"), reference, image)
+                )
+    reference_pairs.sort(
+        key=lambda item: (item[0], _stable_id_key(item[1]), _stable_id_key(item[2]))
+    )
+    assigned_references, referenced_images, selected_references = set(), set(), {}
+    for _, reference_id, image_id, reference, _ in reference_pairs:
+        if reference_id in assigned_references or image_id in referenced_images:
+            continue
+        assigned_references.add(reference_id)
+        referenced_images.add(image_id)
+        selected_references[image_id] = reference
+
     figure_matches = {}
     for caption in figure_captions:
         candidates = []
@@ -254,10 +289,14 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
             "analysis_method": analysis.get("version", "raster-geometry-v1"),
         }
         caption = selected.get(image_id)
+        table_reference = selected_references.get(image_id)
         competing_figures = figure_matches.get(image_id, [])
         if caption is not None:
             candidate["caption_ids"] = [caption.get("id")]
             candidate["evidence"].append("table_caption_above_with_horizontal_alignment")
+        if table_reference is not None:
+            candidate["description_ids"] = [table_reference.get("id")]
+            candidate["evidence"].append("nearby_text_references_figure_as_table")
         if competing_figures:
             candidate["caption_ids"].extend(c.get("id") for c in competing_figures)
             candidate["evidence"].append("figure_caption_association")
@@ -274,7 +313,7 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
             candidate["evidence"].append("pixel_analysis_unavailable")
         elif conflicting_caption_types:
             pass
-        elif caption is not None and analysis.get("strong_grid_evidence"):
+        elif (caption is not None or table_reference is not None) and analysis.get("strong_grid_evidence"):
             # A nearby vector table is a conflict, not evidence for the image.
             image_bbox = bbox(image)
             conflict = any(_bbox_intersection_area(image_bbox, region.get("bbox", region) if isinstance(region, dict) else region) > 0
@@ -285,10 +324,10 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
             else:
                 candidate["status"] = "probable_raster_table"
                 candidate["evidence"].append("repeated_rows_and_columns_with_coherent_grid")
-        elif analysis.get("diagonal_signal") and caption is None:
+        elif analysis.get("diagonal_signal") and caption is None and table_reference is None:
             candidate["status"] = "ordinary_figure"
             candidate["evidence"].append("diagonal_structure")
-        elif caption is not None:
+        elif caption is not None or table_reference is not None:
             candidate["evidence"].append("caption_associated_but_geometry_insufficient")
         image["_raster_table_candidate"] = candidate
 

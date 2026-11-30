@@ -200,6 +200,50 @@ class TableDetectionTests(unittest.TestCase):
         self.assertEqual(split[1]["bbox"], [56.52, 174.25, 262.97, 187.53])
         self.assertEqual(split[2]["bbox"], [56.52, 190.09, 171.5, 203.37])
 
+    def test_table_captions_after_prose_are_split_and_linked(self):
+        cases = [
+            (8, "Таблица 5", "Список методов", "таблице 5"),
+            (9, "Таблица 8", "Таблицы могу содержать", "Пример в таблице 8."),
+        ]
+        for page_index, caption_prefix, prose_prefix, prose_reference in cases:
+            with self.subTest(caption=caption_prefix):
+                page = self.doc[page_index]
+                extracted = LayoutExtractor.extract_page_data(page)
+                caption = next(
+                    element for element in extracted
+                    if (element.get("text") or "").startswith(caption_prefix)
+                )
+                prose = next(
+                    element for element in extracted
+                    if (element.get("text") or "").startswith(prose_prefix)
+                )
+                self.assertIn(prose_reference, prose["text"])
+                self.assertNotIn(caption_prefix, prose["text"])
+
+                classified = classify_page(
+                    extracted,
+                    page.rect.width,
+                    page.rect.height,
+                    doc=self.doc,
+                    page=page,
+                    page_index=page_index,
+                )
+                classified_caption = next(
+                    element for element in classified
+                    if element.get("id") == caption.get("id")
+                )
+                classified_prose = next(
+                    element for element in classified
+                    if element.get("id") == prose.get("id")
+                )
+                self.assertEqual(
+                    classified_caption["classification"]["type"], "table_caption"
+                )
+                self.assertEqual(classified_prose["classification"]["type"], "text")
+                target_id = classified_caption["classification"]["linked_elements"][0]
+                target = next(element for element in classified if element.get("id") == target_id)
+                self.assertEqual(target["classification"]["type"], "table")
+
     def test_ordinary_multiline_block_remains_intact(self):
         block = {
             "bbox": [10, 20, 100, 50],
@@ -815,6 +859,63 @@ class TableDetectionTests(unittest.TestCase):
             self.assertEqual(candidate["caption_ids"], [index + 10])
             self.assertEqual(candidate["status"],
                              "probable_raster_table" if kind == "table" else "ordinary_figure")
+
+    def test_figure_caption_explicitly_describing_grid_table_is_classified_as_table(self):
+        image = {
+            "id": "table-image",
+            "source": "pymupdf_image",
+            "bbox": [100, 40, 340, 180],
+            "xref": 59,
+            "image_metadata": {"status": "available"},
+            "raster_geometry": {"status": "available", "strong_grid_evidence": True},
+        }
+        caption = {
+            "id": "table-figure-caption",
+            "source": "pymupdf_text",
+            "text": "Рис. 5 Пример таблицы",
+            "bbox": [100, 10, 340, 30],
+        }
+
+        classified = classify_page([caption, image], 400, 220)
+        classified_image = next(
+            element for element in classified if element.get("id") == "table-image"
+        )
+        classified_caption = next(
+            element for element in classified
+            if element.get("id") == "table-figure-caption"
+        )
+
+        self.assertEqual(
+            classified_image["_raster_table_candidate"]["status"],
+            "probable_raster_table",
+        )
+        self.assertEqual(classified_image["classification"]["type"], "table")
+        self.assertEqual(classified_caption["classification"]["type"], "table_caption")
+        self.assertIn("table-image", classified_caption["classification"]["linked_elements"])
+
+    def test_page_five_table_reference_identifies_raster_table_without_reclassifying_prose(self):
+        page = self.doc[4]
+        elements = LayoutExtractor.extract_page_data(page)
+        reference = next(
+            element for element in elements
+            if (element.get("text") or "").startswith("На рис. 5 приведен пример оформления таблицы")
+        )
+        classified = classify_page(
+            elements, page.rect.width, page.rect.height, doc=self.doc, page=page, page_index=4
+        )
+        image = next(element for element in classified if element.get("xref") == 59)
+        classified_reference = next(
+            element for element in classified if element.get("id") == reference.get("id")
+        )
+
+        self.assertEqual(
+            image["_raster_table_candidate"]["status"], "probable_raster_table"
+        )
+        self.assertEqual(image["classification"]["type"], "table")
+        self.assertEqual(
+            image["_raster_table_candidate"]["description_ids"], [reference["id"]]
+        )
+        self.assertEqual(classified_reference["classification"]["type"], "text")
 
     def test_table_and_figure_caption_conflict_preserves_both_ids(self):
         image = {"id": 1, "source": "pymupdf_image", "bbox": [0, 30, 100, 100],

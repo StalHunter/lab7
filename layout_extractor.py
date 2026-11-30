@@ -181,10 +181,9 @@ class LayoutExtractor:
             r"^(?:продолжение таблицы|continuation of table)\s*\d*",
             texts[marker], re.IGNORECASE
         ))
-        # Only split standalone table-caption blocks whose caption starts the
-        # block. Mixed figure/table blocks are handled above explicitly.
-        if marker != 0:
-            return None
+        # A table caption can share a PDF text block with the prose before it.
+        # Keep that prose as its own group rather than losing the caption
+        # inside an otherwise ordinary text element.
         caption_end = marker + 1
         if (not is_continuation and marker + 1 < len(lines) and
                 cls._looks_like_caption_title(
