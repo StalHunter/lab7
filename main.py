@@ -18,7 +18,7 @@ from region_exporter import export_region_images
 from tesseract_ocr import ocr_figure_images
 
 def _replace_page_elements(page_results_by_index, page_index, classified_elements):
-    """Replace a page's complete element list after classification."""
+    """Заменяет полный список элементов страницы после классификации."""
     page_results_by_index[page_index]["elements"] = classified_elements
 
 
@@ -251,7 +251,7 @@ def _export_text_files(classified_results, output_dir="output", doc=None):
 
 
 def _export_cutted_text_files(output_dir="output"):
-    """Create whitespace-free copies of the two exported text files."""
+    """Создаёт копии двух экспортированных текстовых файлов без пробельных символов."""
     source_names = {
         "text_no_pict_table.txt": "cutted_text_no_pict_table.txt",
         "pict_и_table.txt": "cutted_pict_table.txt",
@@ -277,8 +277,8 @@ def compute_statistics(results):
         elements = page["elements"]
         text_count = sum(1 for e in elements if e["source"] == "pymupdf_text")
         image_count = sum(1 for e in elements if e["source"] == "pymupdf_image")
-        # Synthetic table entries preserve the source drawing marker for
-        # provenance, but they are not additional drawing clusters.
+        # Синтетические элементы таблиц сохраняют ссылку на исходный графический объект,
+        # но не считаются отдельными графическими кластерами.
         drawing_count = sum(
             1 for e in elements
             if e["source"] == "pymupdf_drawing"
@@ -306,7 +306,7 @@ def main():
         
         os.makedirs("output", exist_ok=True)
         
-        # First pass: extract all elements
+        # Первый проход: извлекаем все элементы.
         page_elements_map = {}
         page_results_by_index = {}
         for p_idx in test_pages:
@@ -325,7 +325,7 @@ def main():
             
             print(f"Page {p_idx+1}: {len(elements)} elements extracted")
         
-        # Second pass: classify elements using document-wide profile
+        # Второй проход: классифицируем элементы с учётом всего документа.
         print("\n=== CLASSIFICATION ===")
         classified_results = {"document": processor.get_document_info(), "pages": []}
         
@@ -333,7 +333,7 @@ def main():
             page = processor.get_page(p_idx)
             elements = page_elements_map[p_idx]
             
-            # Classify
+            # Классифицируем элементы страницы.
             classified_elements = classify_page(
                 elements,
                 page.rect.width,
@@ -343,8 +343,8 @@ def main():
                 page_index=p_idx
             )
             
-            # Replace the complete page list: classification may add synthetic
-            # table elements and therefore be longer than the extracted list.
+            # Заменяем полный список элементов: классификация может добавить
+            # синтетические элементы таблиц, поэтому список станет длиннее исходного.
             _replace_page_elements(page_results_by_index, p_idx, classified_elements)
             
             classified_results["pages"].append({
@@ -353,10 +353,10 @@ def main():
                 "height": page.rect.height,
                 "elements": classified_elements
             })
-            # Render after classification so labels and colors reflect results.
+            # Создаём изображение после классификации, чтобы подписи и цвета отражали результат.
             Visualizer.draw_elements(page, classified_elements, f"output/page_{p_idx+1}.png")
             
-            # Validation
+            # Проверяем результаты классификации.
             validation = validate_classification(classified_elements)
             summary = get_classification_summary(classified_elements)
             print(f"\nPage {p_idx+1} Classification Summary:")
@@ -371,7 +371,7 @@ def main():
         _export_text_files(classified_results, doc=processor.doc)
         _export_cutted_text_files()
 
-        # Save classified results
+        # Сохраняем результаты классификации.
         with open("output/results_classified.json", "w", encoding="utf-8") as f:
             json.dump(classified_results, f, ensure_ascii=False, indent=2)
 
@@ -381,7 +381,7 @@ def main():
             "output",
         )
         
-        # Сохраняем JSON (original)
+        # Сохраняем исходный JSON.
         with open("output/results.json", "w", encoding="utf-8") as f:
             json.dump(results, f, ensure_ascii=False, indent=2)
         
