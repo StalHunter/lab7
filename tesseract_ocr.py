@@ -20,6 +20,7 @@ if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
 import fitz
 
 
+# Параметры распознавания и эвристики для отбора текстовых изображений.
 DEFAULT_LANGUAGE = "rus+eng"
 DEFAULT_DPI = 300
 MIN_OCR_CONFIDENCE = 40.0
@@ -31,6 +32,7 @@ MIN_TEXT_FIGURE_LINE_LENGTH = 45
 
 
 def _find_tesseract(executable: Optional[str] = None) -> str:
+    # Сначала учитываем явную настройку, затем PATH; на Windows проверяем стандартную папку установки.
     command = executable or os.environ.get("TESSERACT_CMD", "tesseract")
     resolved = shutil.which(command)
     if resolved is None and os.name == "nt" and executable is None:
@@ -50,6 +52,7 @@ def _find_tesseract(executable: Optional[str] = None) -> str:
 
 
 def _validated_bbox(bbox: object, page: fitz.Page) -> Tuple[float, float, float, float]:
+    # Проверка координат нужна до рендеринга, чтобы не обрабатывать некорректную область страницы.
     if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
         raise ValueError("Figure image has an invalid bbox")
     if any(isinstance(value, bool) for value in bbox):
@@ -99,6 +102,7 @@ def _image_bytes_for_figure(
     bbox: Tuple[float, float, float, float],
     scale: float,
 ) -> bytes:
+    # Извлечённый оригинал предпочтительнее повторного рендеринга; для него нужен xref изображения.
     metadata = element.get("image_metadata")
     xref = element.get("xref")
     if xref is None and isinstance(metadata, dict):
@@ -112,6 +116,7 @@ def _image_bytes_for_figure(
                 raise RuntimeError(f"PDF image {xref} has no extractable image data")
             return image_data
 
+    # Если оригинальные байты недоступны, вырезаем область фигуры из отрисованной страницы.
     pixmap = page.get_pixmap(
         matrix=fitz.Matrix(scale, scale),
         clip=fitz.Rect(*bbox),
@@ -124,6 +129,7 @@ def _text_figure_dark_ratio(image_data: bytes) -> float:
     from PIL import Image, ImageOps
 
     with Image.open(io.BytesIO(image_data)) as source:
+        # Приводим изображение к единому виду и накладываем прозрачность на белый фон.
         rgba = ImageOps.exif_transpose(source).convert("RGBA")
         background = Image.new("RGBA", rgba.size, "white")
         grayscale = ImageOps.grayscale(Image.alpha_composite(background, rgba))
@@ -159,6 +165,7 @@ def _remove_duplicate_ocr_lines(ocr_text: str, existing_texts: List[str]) -> str
         duplicate = False
         if normalized_line:
             for existing in normalized_existing:
+                # Короткие строки сравниваем только как точные вхождения, чтобы не удалять случайно похожие слова.
                 if len(normalized_line) >= 3 and normalized_line in existing:
                     duplicate = True
                     break
@@ -200,6 +207,7 @@ def _run_tesseract(
     if not environment.get("TESSDATA_PREFIX") and os.path.isdir(local_tessdata):
         environment["TESSDATA_PREFIX"] = local_tessdata
 
+    # TSV сохраняет уверенность и координаты каждого слова, необходимые для фильтрации и восстановления строк.
     result = subprocess.run(
         [
             executable,
@@ -294,6 +302,7 @@ def ocr_figure_images(
 
     tesseract = _find_tesseract(executable)
     scale = dpi / 72.0
+    # Удаляем метаданные предыдущего запуска, чтобы повторная обработка не оставляла устаревший результат.
     for _, element in figure_elements:
         for key in ("ocr_text", "ocr_engine", "ocr_language", "ocr_skipped_reason"):
             element.pop(key, None)
@@ -318,18 +327,22 @@ def ocr_figure_images(
             float(page.rect.width),
             float(page.rect.height),
         ):
+            # Большое фоновое изображение может содержать уже извлечённую страницу целиком.
             element["ocr_skipped_reason"] = "composite_raster_background"
             continue
 
         image_data = _image_bytes_for_figure(pdf, page, element, bbox, scale)
         if not _has_text_figure_ink(image_data):
+            # Быстрый фильтр отсекает изображения, чья плотность тёмных пикселей не похожа на текст.
             element["ocr_skipped_reason"] = "not_text_only_figure"
             continue
         ocr_text = _run_tesseract(image_data, tesseract, language)
         if not _is_text_figure(ocr_text):
+            # Даже после OCR оставляем только достаточно длинный, похожий на абзац результат.
             element["ocr_skipped_reason"] = "not_text_only_figure"
             continue
 
+        # Сравниваем OCR с нативным текстом PDF, попавшим в ту же область изображения.
         existing_texts = [
             other["text"]
             for other in elements
@@ -344,6 +357,7 @@ def ocr_figure_images(
         if not filtered_text:
             element["ocr_skipped_reason"] = "already_in_native_text"
             continue
+        # Экспортёр использует ocr_text; дополнительные поля помогают определить движок и язык.
         element["ocr_text"] = filtered_text
         element["ocr_engine"] = "tesseract"
         element["ocr_language"] = language
@@ -370,6 +384,7 @@ def ocr_figure_images(
 
     for _, element in figure_elements:
         if not element.get("ocr_text"):
+            # Не оставляем пустую строку распознавания: фиксируем причину пропуска для диагностики.
             element.pop("ocr_text", None)
             element.pop("ocr_engine", None)
             element.pop("ocr_language", None)
