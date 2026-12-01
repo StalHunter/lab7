@@ -22,8 +22,9 @@ def _replace_page_elements(page_results_by_index, page_index, classified_element
     page_results_by_index[page_index]["elements"] = classified_elements
 
 
+# Вычисляет, какая доля первой области пересекается со второй.
+# Используется, чтобы сопоставлять текстовые элементы с границами таблиц.
 def _bbox_intersection_ratio(first, second):
-    """Return the fraction of the first bbox covered by the second bbox."""
     if not first or not second or len(first) < 4 or len(second) < 4:
         return 0.0
     x0 = max(float(first[0]), float(second[0]))
@@ -35,8 +36,9 @@ def _bbox_intersection_ratio(first, second):
     return intersection / area if area > 0 else 0.0
 
 
+# Преобразует найденные ячейки обычной PDF-таблицы в текст:
+# ячейки строки разделяются табуляцией, строки — переводом строки.
 def _format_table_text(table):
-    """Format extracted table cells as tab-separated rows."""
     rows = table.extract()
     if not rows:
         return ""
@@ -55,8 +57,9 @@ def _format_table_text(table):
     return "\n".join(formatted_rows) if has_content else ""
 
 
+# Возвращает границы таблиц, связанные с элементом классификации.
+# Если отдельных границ таблиц нет, использует границы самого элемента.
 def _table_region_bboxes(element):
-    """Return the detected table-region boxes associated with an element."""
     regions = element.get("_table_regions", []) or []
     bboxes = [
         region.get("bbox")
@@ -66,8 +69,10 @@ def _table_region_bboxes(element):
     return bboxes or ([element.get("bbox")] if element.get("bbox") else [])
 
 
+# Находит на странице таблицы средствами PyMuPDF и сопоставляет их
+# с классифицированными областями по пересечению границ.
+# Одну найденную таблицу нельзя сопоставить нескольким элементам.
 def _extract_classified_tables(page, table_elements):
-    """Match classified table elements to PyMuPDF's extracted table objects."""
     detected_tables = page.find_tables().tables
     extracted = {}
     used_table_indexes = set()
@@ -95,8 +100,10 @@ def _extract_classified_tables(page, table_elements):
     return extracted
 
 
+# Распознаёт таблицы, представленные изображениями.
+# PaddleOCR вызывается только для изображений, уже классифицированных
+# как вероятные растровые таблицы; результат сохраняет строки и ячейки.
 def _extract_raster_tables(doc, table_elements):
-    """Extract OCR text only from images already classified as raster tables."""
     extracted = {}
     text_by_xref = {}
 
@@ -121,8 +128,12 @@ def _extract_raster_tables(doc, table_elements):
     return extracted
 
 
+# Формирует файлы с основным текстом и объектами — подписями рисунков,
+# подписями таблиц и содержимым таблиц.
+# Связанная подпись таблицы записывается вместе с её содержимым;
+# объекты в pict_и_table.txt разделяются пустой строкой.
+# OCR-текст обычных рисунков добавляется в основной текстовый файл.
 def _export_text_files(classified_results, output_dir="output", doc=None):
-    """Export main text and picture/table-related text in reading order."""
     excluded_main_types = {
         "table_caption", "table", "figure", "figure_caption",
         "page_number", "running_header",

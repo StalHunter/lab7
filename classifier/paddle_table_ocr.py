@@ -1,4 +1,4 @@
-"""PaddleOCR-backed extraction for tables embedded in raster images."""
+# Распознавание таблиц, встроенных в растровые изображения, с помощью PaddleOCR.
 
 from __future__ import annotations
 
@@ -16,19 +16,22 @@ _TEXT_RECOGNITION_MODEL = "eslav_PP-OCRv5_mobile_rec"
 
 
 def _configure_model_cache() -> None:
+    # В Windows размещает кэш моделей в каталоге без символов Unicode,
+    # если домашний каталог пользователя содержит такие символы.
     if os.name != "nt" or os.environ.get("PADDLE_PDX_CACHE_HOME"):
         return
 
     user_home = os.path.expanduser("~")
     public_dir = os.environ.get("PUBLIC", r"C:\Users\Public")
     if not user_home.isascii() and public_dir.isascii():
-        # Paddle's native inference runtime cannot open model files under
-        # Unicode Windows paths; keep the cache in an ASCII-only location.
+        # Среда выполнения Paddle не открывает модели по путям Windows
+        # с символами Unicode, поэтому используется путь только из ASCII.
         os.environ["PADDLE_PDX_CACHE_HOME"] = os.path.join(
             public_dir, "PaddleXCache"
         )
 
 
+# Разбирает HTML-разметку таблицы, сохраняя ячейки и объединения строк/столбцов.
 class _TableHTMLParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -40,6 +43,7 @@ class _TableHTMLParser(HTMLParser):
 
     @staticmethod
     def _span(attributes: List[Tuple[str, Optional[str]]], name: str) -> int:
+        # Возвращает положительный размер объединения; при некорректном значении — 1.
         value = dict(attributes).get(name)
         try:
             return max(1, int(value or 1))
@@ -72,6 +76,8 @@ class _TableHTMLParser(HTMLParser):
 
 
 def _table_html_to_text(table_html: str) -> str:
+    # Преобразует HTML-таблицу в строки с табуляцией между ячейками.
+    # Объединённые ячейки занимают нужные позиции, оставляя их продолжения пустыми.
     parser = _TableHTMLParser()
     parser.feed(table_html)
     parser.close()
@@ -117,6 +123,7 @@ def _table_html_to_text(table_html: str) -> str:
 
 
 def _result_mapping(result: Any) -> Dict[str, Any]:
+    # Приводит разные форматы ответа PaddleOCR к словарю и разворачивает вложенный ключ res.
     if isinstance(result, dict):
         mapping = result
     else:
@@ -134,6 +141,7 @@ def _result_mapping(result: Any) -> Dict[str, Any]:
 
 
 def _get_ocr_engine():
+    # Создаёт OCR-конвейер только при первом запросе и далее повторно использует его.
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
         _configure_model_cache()
@@ -157,7 +165,8 @@ def _get_ocr_engine():
 
 
 def extract_table_text(image_bytes: bytes, engine=None) -> str:
-    """Recognize tables in image bytes and return tab-separated rows."""
+    # Распознаёт таблицу в байтах изображения и возвращает ячейки по строкам.
+    # PaddleOCR восстанавливает структуру таблицы, HTML-результат преобразуется в текст.
     if not image_bytes:
         raise ValueError("Cannot run table OCR without image bytes")
 

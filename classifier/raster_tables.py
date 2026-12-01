@@ -1,8 +1,6 @@
-"""Conservative pixel-level geometry analysis for raster images.
-
-This module intentionally does not classify images as tables.  It exposes
-interpretable projection and regularity features for a later recognition stage.
-"""
+# Консервативный анализ геометрии растровых изображений на уровне пикселей.
+# Модуль не классифицирует изображения как таблицы, а возвращает признаки
+# проекций и регулярности для последующего этапа распознавания.
 
 from __future__ import annotations
 
@@ -19,7 +17,8 @@ MIN_GRID_INTERSECTION_COVERAGE = 0.30
 
 
 def _grid_coherence(row_consistency: float, col_consistency: float) -> float:
-    """Return harmonic coherence; a zero axis yields zero coherence."""
+    # Вычисляет гармоническую согласованность; если одна ось не поддерживается,
+    # итоговая согласованность равна нулю.
     total = row_consistency + col_consistency
     if total <= 0:
         return 0.0
@@ -31,7 +30,8 @@ def _has_strong_grid_evidence(
     grid_coherence: float,
     perspective_grid_signal: bool,
 ) -> bool:
-    """Require coherent support on both axes; line counts cannot bypass it."""
+    # Требует согласованных признаков по обеим осям: одного количества линий
+    # недостаточно, чтобы подтвердить наличие сетки.
     return bool(
         rectangular_structure
         and grid_coherence >= MIN_GRID_COHERENCE
@@ -46,7 +46,8 @@ def _has_balanced_open_grid(
     height: int,
     dark: Sequence[Sequence[int]],
 ) -> bool:
-    """Detect a borderless 3-by-3 grid from its two internal dividers per axis."""
+    # Ищет таблицу без внешних границ размером 3 на 3 по двум внутренним
+    # разделителям на каждой оси.
     if len(horizontal) != 2 or len(vertical) != 2 or width <= 0 or height <= 0:
         return False
 
@@ -76,6 +77,7 @@ def _has_balanced_open_grid(
 
 
 def _groups(values: Sequence[int], max_gap: int = 2) -> List[Tuple[int, int]]:
+    # Объединяет индексы в группы, если промежуток не превышает заданный порог.
     groups: List[Tuple[int, int]] = []
     for value in values:
         if not groups or value - groups[-1][1] > max_gap:
@@ -86,7 +88,8 @@ def _groups(values: Sequence[int], max_gap: int = 2) -> List[Tuple[int, int]]:
 
 
 def _consistency(spacings: Sequence[float]) -> float:
-    """Score spacing regularity using a bounded coefficient-of-variation score."""
+    # Оценивает регулярность расстояний с помощью ограниченного коэффициента
+    # вариации: чем равномернее интервалы, тем выше оценка.
     if len(spacings) < 2:
         return 0.0
     mean = sum(spacings) / len(spacings)
@@ -100,22 +103,22 @@ def _consistency(spacings: Sequence[float]) -> float:
 def _line_candidates(projection: Sequence[float], limit: float, coverage: float) -> List[int]:
     if not projection:
         return []
-    # A line is a long dark run.  Keep a relative threshold so JPEG images
-    # with different contrast remain comparable.
+    # Считает линией длинную тёмную полосу. Относительный порог помогает
+    # учитывать JPEG-изображения с разным уровнем контрастности.
     threshold = max(coverage, limit * 0.55)
     return [i for i, value in enumerate(projection) if value >= threshold]
 
 
 def _projection(values: Iterable[Iterable[int]]) -> List[float]:
+    # Суммирует значения каждой строки входных данных.
     return [float(sum(row)) for row in values]
 
 
 def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
-    """Return deterministic, explainable image geometry features.
-
-    PIL is an existing project dependency.  Decode failures are represented in
-    the result instead of raising, allowing the page to continue processing.
-    """
+    # Возвращает детерминированные и интерпретируемые геометрические признаки.
+    # Для чтения изображения используется имеющаяся в проекте библиотека PIL.
+    # Ошибка декодирования записывается в результат, а не прерывает обработку
+    # страницы исключением.
     result: Dict[str, Any] = {
         "method": "pixel_projection",
         "version": ANALYSIS_VERSION,
@@ -129,7 +132,7 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
         with Image.open(io.BytesIO(data)) as source:
             image = ImageOps.exif_transpose(source).convert("L")
             original_width, original_height = image.size
-            # Keep analysis bounded and deterministic while retaining structure.
+            # Ограничивает объём анализа, сохраняя значимые признаки структуры.
             max_side = 700
             if max(original_width, original_height) > max_side:
                 scale = max_side / float(max(original_width, original_height))
@@ -151,8 +154,8 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
             row_spacings = [b - a for a, b in zip(h_centers, h_centers[1:]) if b - a > 2]
             col_spacings = [b - a for a, b in zip(v_centers, v_centers[1:]) if b - a > 2]
 
-            # Text-only/borderless tables often produce repeated ink bands.  Use
-            # broad runs rather than treating arbitrary individual glyphs as lines.
+            # Таблицы только из текста или без границ часто дают повторяющиеся
+            # полосы пикселей. Используем широкие участки, а не отдельные символы.
             row_bands = _groups([i for i, v in enumerate(row_fraction) if v >= 0.08], 3)
             col_bands = _groups([i for i, v in enumerate(col_fraction) if v >= 0.08], 3)
             row_band_spacings = [b[0] - a[1] for a, b in zip(row_bands, row_bands[1:])
@@ -166,8 +169,8 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
             repeated_rows = max(len(horizontal), len(row_bands))
             repeated_cols = max(len(vertical), len(col_bands))
 
-            # Keep line and text-band evidence separate.  When both are present,
-            # the weaker axis signal wins instead of being hidden by max().
+            # Не смешивает признаки линий и текстовых полос. Если доступны оба,
+            # учитывает более слабый признак оси, чтобы сильный его не скрыл.
             row_consistency = (
                 band_row_consistency if len(horizontal) < 2 else
                 line_row_consistency if len(row_bands) < 2 else
@@ -179,8 +182,8 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
                 min(line_col_consistency, band_col_consistency)
             )
 
-            # Diagonal evidence checks both slopes.  It is deliberately weak:
-            # it only identifies long straight diagonal support, not arrows.
+            # Проверяет диагонали обоих наклонов. Этот признак намеренно слабый:
+            # он отмечает длинные прямые диагонали, но не распознаёт стрелки.
             diagonal_hits = {"positive": 0, "negative": 0}
             min_diagonal_length = max(8, min(width, height) // 5)
             for sign in (1, -1):
@@ -197,14 +200,14 @@ def analyze_image_bytes(data: bytes) -> Dict[str, Any]:
             diagonal_signal = sum(diagonal_hits.values()) >= 2
             row_axis_support = repeated_rows >= 3 and row_consistency >= 0.25
             col_axis_support = repeated_cols >= 3 and col_consistency >= 0.25
-            # A table grid needs support on both axes.  The previous OR rule
-            # allowed regular text bands on one axis to masquerade as a grid.
+            # Для сетки таблицы нужны признаки по обеим осям. Проверка через ИЛИ
+            # позволяла регулярным текстовым полосам одной оси выглядеть как сетка.
             rectangular_structure = row_axis_support and col_axis_support
-            # Harmonic mean makes a zero/weak axis decisive instead of being
-            # hidden by an arithmetic average.
+            # Гармоническое среднее учитывает нулевую или слабую ось и не даёт
+            # среднему арифметическому скрыть недостаток признаков.
             grid_coherence = _grid_coherence(row_consistency, col_consistency)
-            # This is a deliberately conservative heuristic for diagonal support;
-            # it does not fully detect perspective or trapezoidal tables.
+            # Это консервативная эвристика для диагональных признаков; она не
+            # распознаёт полностью таблицы с перспективой или формой трапеции.
             perspective_grid_signal = bool(diagonal_signal and
                                            (repeated_rows >= 3 or repeated_cols >= 3))
             open_grid_evidence = (
