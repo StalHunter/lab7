@@ -76,6 +76,7 @@ def _text_bbox_overlap_ratio(
     text_bbox: object,
     image_bbox: Tuple[float, float, float, float],
 ) -> float:
+    # При некорректных координатах считаем, что перекрытия нет.
     if not isinstance(text_bbox, (list, tuple)) or len(text_bbox) != 4:
         return 0.0
     try:
@@ -87,7 +88,7 @@ def _text_bbox_overlap_ratio(
     area = max(0.0, x1 - x0) * max(0.0, y1 - y0)
     if area == 0:
         return 0.0
-    # Доля площади текстового блока, которая перекрывается изображением.
+    # Делим пересечение на площадь текстового блока, а не изображения.
     intersection = (
         max(0.0, min(image_bbox[2], x1) - max(image_bbox[0], x0))
         * max(0.0, min(image_bbox[3], y1) - max(image_bbox[1], y0))
@@ -146,6 +147,7 @@ def _has_text_figure_ink(image_data: bytes) -> bool:
 def _is_text_figure(ocr_text: str) -> bool:
     """Проверяет, похож ли результат OCR на абзац, а не на короткие подписи интерфейса."""
     lines = [line.strip() for line in ocr_text.splitlines() if line.strip()]
+    # Требуем одновременно достаточно слов и несколько длинных строк.
     return (
         len(ocr_text.split()) >= MIN_TEXT_FIGURE_WORDS
         and sum(len(line) >= MIN_TEXT_FIGURE_LINE_LENGTH for line in lines)
@@ -154,7 +156,7 @@ def _is_text_figure(ocr_text: str) -> bool:
 
 
 def _remove_duplicate_ocr_lines(ocr_text: str, existing_texts: List[str]) -> str:
-    # Убираем знаки пунктуации, чтобы сравнивать строки устойчиво к ошибкам OCR.
+    # Каждый existing_text — отдельный нативный блок; его строки склеиваются при нормализации.
     normalized_existing = [
         re.sub(r"[\W_]+", "", text.casefold())
         for text in existing_texts
@@ -165,12 +167,12 @@ def _remove_duplicate_ocr_lines(ocr_text: str, existing_texts: List[str]) -> str
         duplicate = False
         if normalized_line:
             for existing in normalized_existing:
-                # Короткие строки сравниваем только как точные вхождения, чтобы не удалять случайно похожие слова.
+                # Для строки от 3 символов ищем точное вхождение подстроки без проверки границ слов.
                 if len(normalized_line) >= 3 and normalized_line in existing:
                     duplicate = True
                     break
                 if len(normalized_line) >= 12:
-                    # Частичное совпадение учитывает ошибки распознавания.
+                    # Для длинных строк допускаем совпадение фрагмента от 60% длины OCR-строки.
                     match_size = SequenceMatcher(
                         None,
                         normalized_line,
@@ -275,6 +277,7 @@ def ocr_figure_images(
     if not isinstance(pages, list):
         raise ValueError("Classified results must contain a pages list")
 
+    # Храним пару «страница и фигура», чтобы позже получить страницу PDF и соседние элементы.
     figure_elements: List[Tuple[Dict[str, object], Dict[str, object]]] = []
     # Отбираем только растровые элементы, классифицированные как фигуры.
     for page_data in pages:
@@ -294,6 +297,7 @@ def ocr_figure_images(
                 figure_elements.append((page_data, element))
 
     if not figure_elements:
+        # Нет подходящих изображений — OCR не запускался, распознанных фигур нет.
         return 0
     if dpi <= 0:
         raise ValueError("OCR render DPI must be positive")
@@ -317,6 +321,7 @@ def ocr_figure_images(
         ):
             raise ValueError(f"Invalid page number for figure image: {page_number!r}")
 
+        # В результатах страницы нумеруются с 1, а индекс PDF-страницы начинается с 0.
         page = pdf[page_number - 1]
         bbox = _validated_bbox(element.get("bbox"), page)
         elements = page_data["elements"]
@@ -342,7 +347,7 @@ def ocr_figure_images(
             element["ocr_skipped_reason"] = "not_text_only_figure"
             continue
 
-        # Сравниваем OCR с нативным текстом PDF, попавшим в ту же область изображения.
+        # Берём текстовые блоки этой страницы, чья рамка хотя бы на 40% покрыта изображением.
         existing_texts = [
             other["text"]
             for other in elements
@@ -357,7 +362,7 @@ def ocr_figure_images(
         if not filtered_text:
             element["ocr_skipped_reason"] = "already_in_native_text"
             continue
-        # Экспортёр использует ocr_text; дополнительные поля помогают определить движок и язык.
+        # Экспортёр использует ocr_text; дополнительные поля (метаданные) помогают определить движок и язык.
         element["ocr_text"] = filtered_text
         element["ocr_engine"] = "tesseract"
         element["ocr_language"] = language
@@ -366,7 +371,7 @@ def ocr_figure_images(
         parent_bbox = parent.get("bbox")
         if not isinstance(parent_bbox, (list, tuple)) or len(parent_bbox) != 4:
             continue
-        # Убираем из родителя OCR-текст, уже распознанный во вложенных изображениях.
+        # Считаем изображение вложенным, если не менее 95% его рамки лежит внутри рамки родителя.
         nested_ocr_texts = [
             child["ocr_text"]
             for child_page, child in figure_elements
@@ -377,6 +382,7 @@ def ocr_figure_images(
                 and _text_bbox_overlap_ratio(child.get("bbox"), tuple(parent_bbox)) >= 0.95
             )
         ]
+        # Удаляем из родителя строки, которые уже распознаны на вложенных изображениях.
         parent["ocr_text"] = _remove_duplicate_ocr_lines(
             parent.get("ocr_text", ""),
             nested_ocr_texts,
@@ -384,10 +390,11 @@ def ocr_figure_images(
 
     for _, element in figure_elements:
         if not element.get("ocr_text"):
-            # Не оставляем пустую строку распознавания: фиксируем причину пропуска для диагностики.
+            # Удаляем пустой результат и его метаданные; setdefault не затирает прежнюю причину пропуска.
             element.pop("ocr_text", None)
             element.pop("ocr_engine", None)
             element.pop("ocr_language", None)
             element.setdefault("ocr_skipped_reason", "duplicate_nested_image_text")
 
+    # Возвращаем число фигур с текстом после всех фильтров и удаления повторов.
     return sum(bool(element.get("ocr_text")) for _, element in figure_elements)
