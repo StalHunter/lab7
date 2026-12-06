@@ -1,0 +1,2754 @@
+{
+  "document": {
+    "file": "math.pdf",
+    "page_count": 1,
+    "coordinate_system": {
+      "origin": "top_left",
+      "unit": "pdf_points",
+      "bbox_format": "[x0, y0, x1, y1]"
+    }
+  },
+  "pages": [
+    {
+      "page": 1,
+      "width": 595.3200073242188,
+      "height": 841.9199829101562,
+      "elements": [
+        {
+          "type": "unknown",
+          "bbox": [
+            251.21,
+            57.11,
+            389.86,
+            70.39
+          ],
+          "text": "Обозначения и формулы",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-BoldMT",
+              "size": 12.0,
+              "flags": 20
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPS-BoldMT",
+            "size": 12.0,
+            "flags": 20
+          },
+          "source": "pymupdf_text",
+          "id": 0,
+          "order": 0,
+          "classification": {
+            "type": "running_header",
+            "method": "heuristic",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Position in top/bottom margin",
+              "Short text appropriate for header"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                251.21,
+                57.11,
+                389.86,
+                70.39
+              ],
+              "width": 138.65,
+              "height": 13.280000000000001,
+              "bbox_width_ratio": 0.23289995010110498,
+              "bbox_height_ratio": 0.015773470483616197,
+              "area": 1841.2720000000002,
+              "aspect_ratio": 10.44051204819277,
+              "x_center_norm": 0.538424706135288,
+              "y_center_norm": 0.07571978488934732,
+              "x0_norm": 0.42197473108473554,
+              "y0_norm": 0.06783304964753922,
+              "x1_norm": 0.6548746811858406,
+              "y1_norm": 0.08360652013115541,
+              "text": "Обозначения и формулы",
+              "text_length": 21,
+              "word_count": 3,
+              "char_density": 11.405159042227329,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPS-BoldMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 20,
+              "is_bold": true,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": true
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            85.1,
+            79.81,
+            542.04,
+            112.37
+          ],
+          "text": "Часто в тексте могут встречать переменные с индексами, например,  X 1 , X 2 , …, X n   или со степенями  y 1 ,  y 2 , …,  y n , может встретится сразу два этих обозначения n m q p m ..., , , 2 2 2 1 . Еще",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.0,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 8.04,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 8.04,
+              "flags": 5
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 7.34,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.59,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.59,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.34,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.0,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 8.04,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 8.04,
+              "flags": 5
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 7.34,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.59,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.59,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.34,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 1,
+          "order": 1,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                85.1,
+                79.81,
+                542.04,
+                112.37
+              ],
+              "width": 456.93999999999994,
+              "height": 32.56,
+              "bbox_width_ratio": 0.7675535751835477,
+              "bbox_height_ratio": 0.03867350895681802,
+              "area": 14877.9664,
+              "aspect_ratio": 14.03378378378378,
+              "x_center_norm": 0.5267251161428308,
+              "y_center_norm": 0.11413198635321387,
+              "x0_norm": 0.14294832855105685,
+              "y0_norm": 0.09479523187480486,
+              "x1_norm": 0.9105019037346047,
+              "y1_norm": 0.13346874083162288,
+              "text": "Часто в тексте могут встречать переменные с индексами, например,  X 1 , X 2 , …, X n   или со степенями  y 1 ,  y 2 , …,  y n , может встретится сразу два этих обозначения n m q p m ..., , , 2 2 2 1 . Еще",
+              "text_length": 204,
+              "word_count": 51,
+              "char_density": 13.711551331370126,
+              "font_count": 8,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 2,
+              "font_size_variance": 5.406268750000001,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0392156862745098,
+              "special_char_ratio": 0.08823529411764706,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            85.1,
+            114.85,
+            306.55,
+            128.13
+          ],
+          "text": "сложность появляется при использовании:",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPSMT",
+            "size": 12.0,
+            "flags": 4
+          },
+          "source": "pymupdf_text",
+          "id": 2,
+          "order": 2,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                85.1,
+                114.85,
+                306.55,
+                128.13
+              ],
+              "width": 221.45000000000002,
+              "height": 13.280000000000001,
+              "bbox_width_ratio": 0.3719848103129441,
+              "bbox_height_ratio": 0.015773470483616197,
+              "area": 2940.8560000000007,
+              "aspect_ratio": 16.675451807228917,
+              "x_center_norm": 0.3289407337075289,
+              "y_center_norm": 0.14430112417579302,
+              "x0_norm": 0.14294832855105685,
+              "y0_norm": 0.13641438893398491,
+              "x1_norm": 0.5149331388640009,
+              "y1_norm": 0.15218785941760113,
+              "text": "сложность появляется при использовании:",
+              "text_length": 39,
+              "word_count": 4,
+              "char_density": 13.261444967043607,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": true,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.02564102564102564,
+              "looks_like_page_number": false,
+              "looks_like_running_header": true
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            269.48,
+            137.02,
+            310.31,
+            168.04
+          ],
+          "text": "1 2 1 + + −",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.9,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 11.9,
+              "flags": 0
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.9,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 11.9,
+              "flags": 0
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 3,
+          "order": 3,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                269.48,
+                137.02,
+                310.31,
+                168.04
+              ],
+              "width": 40.829999999999984,
+              "height": 31.019999999999982,
+              "bbox_width_ratio": 0.06858496186533078,
+              "bbox_height_ratio": 0.03684435650615769,
+              "area": 1266.5465999999988,
+              "aspect_ratio": 1.3162475822050292,
+              "x_center_norm": 0.48695658878153497,
+              "y_center_norm": 0.1811692359085827,
+              "x0_norm": 0.4526641078488696,
+              "y0_norm": 0.16274705765550385,
+              "x1_norm": 0.5212490697142004,
+              "y1_norm": 0.19959141416166154,
+              "text": "1 2 1 + + −",
+              "text_length": 11,
+              "word_count": 6,
+              "char_density": 8.685033776096363,
+              "font_count": 2,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 11.9,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.9916666666666667,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.42105263157894735,
+              "font_family_diversity": 2,
+              "font_size_variance": 0.0,
+              "starts_with_number": true,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.2727272727272727,
+              "special_char_ratio": 0.2727272727272727,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            257.98,
+            138.38,
+            293.01,
+            174.89
+          ],
+          "text": "= y x",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 11.9,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 11.9,
+              "flags": 6
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 11.9,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 11.9,
+              "flags": 6
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 4,
+          "order": 4,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                257.98,
+                138.38,
+                293.01,
+                174.89
+              ],
+              "width": 35.02999999999997,
+              "height": 36.50999999999999,
+              "bbox_width_ratio": 0.05884230257512947,
+              "bbox_height_ratio": 0.043365166216628545,
+              "area": 1278.9452999999987,
+              "aspect_ratio": 0.9594631607778685,
+              "x_center_norm": 0.4627679174403456,
+              "y_center_norm": 0.18604499617479084,
+              "x0_norm": 0.4333467661527809,
+              "y0_norm": 0.16436241306647656,
+              "x1_norm": 0.49218906872791035,
+              "y1_norm": 0.20772757928310512,
+              "text": "= y x",
+              "text_length": 5,
+              "word_count": 3,
+              "char_density": 3.909471343301395,
+              "font_count": 2,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 11.9,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 0.9916666666666667,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.42105263157894735,
+              "font_family_diversity": 2,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.2,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            153.03,
+            216.46,
+            184.15
+          ],
+          "text": "•   дробей y x a + − = 222",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 11.87,
+              "flags": 6
+            },
+            {
+              "name": "SymbolMT",
+              "size": 11.87,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.87,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 11.87,
+              "flags": 6
+            },
+            {
+              "name": "SymbolMT",
+              "size": 11.87,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.87,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 5,
+          "order": 5,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                153.03,
+                216.46,
+                184.15
+              ],
+              "width": 113.48,
+              "height": 31.120000000000005,
+              "bbox_width_ratio": 0.19062016831931766,
+              "bbox_height_ratio": 0.03696313263931747,
+              "area": 3531.4976000000006,
+              "aspect_ratio": 3.6465295629820047,
+              "x_center_norm": 0.2682926796260259,
+              "y_center_norm": 0.20024468289404024,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.1817631165743815,
+              "x1_norm": 0.36360276378568473,
+              "y1_norm": 0.21872624921369896,
+              "text": "•   дробей y x a + − = 222",
+              "text_length": 26,
+              "word_count": 9,
+              "char_density": 7.362315636289827,
+              "font_count": 6,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 4,
+              "font_size_variance": 0.004225000000000051,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.11538461538461539,
+              "special_char_ratio": 0.15384615384615385,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            184.69,
+            154.38,
+            291.88,
+            184.16
+          ],
+          "text": "23 или 3",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.87,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.9,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.87,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 11.9,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 6,
+          "order": 6,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                184.69,
+                154.38,
+                291.88,
+                184.16
+              ],
+              "width": 107.19,
+              "height": 29.78,
+              "bbox_width_ratio": 0.18005442229597868,
+              "bbox_height_ratio": 0.03537153245497668,
+              "area": 3192.1182,
+              "aspect_ratio": 3.599395567494963,
+              "x_center_norm": 0.4002637187871749,
+              "y_center_norm": 0.20105236059952658,
+              "x0_norm": 0.3102365076391856,
+              "y0_norm": 0.18336659437203826,
+              "x1_norm": 0.4902909299351642,
+              "y1_norm": 0.21873812682701493,
+              "text": "23 или 3",
+              "text_length": 8,
+              "word_count": 3,
+              "char_density": 2.5061728603909468,
+              "font_count": 3,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 11.87,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.9891666666666666,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.3684210526315789,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0030888888888889114,
+              "starts_with_number": true,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.375,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            249.05,
+            161.67,
+            320.59,
+            175.05
+          ],
+          "text": "b ,",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 11.9,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 11.9,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 7,
+          "order": 7,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                249.05,
+                161.67,
+                320.59,
+                175.05
+              ],
+              "width": 71.53999999999996,
+              "height": 13.380000000000024,
+              "bbox_width_ratio": 0.12017066303810343,
+              "bbox_height_ratio": 0.015892246616775983,
+              "area": 957.2052000000012,
+              "aspect_ratio": 5.346786248131528,
+              "x_center_norm": 0.4784317619026089,
+              "y_center_norm": 0.1999714977877728,
+              "x0_norm": 0.4183464303835571,
+              "y0_norm": 0.19202537447938478,
+              "x1_norm": 0.5385170934216605,
+              "y1_norm": 0.20791762109616077,
+              "text": "b ,",
+              "text_length": 3,
+              "word_count": 2,
+              "char_density": 3.0,
+              "font_count": 2,
+              "primary_font_name": "TimesNewRomanPS-ItalicMT",
+              "primary_font_size": 11.9,
+              "primary_font_flags": 6,
+              "is_bold": false,
+              "is_italic": true,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.9916666666666667,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.42105263157894735,
+              "font_family_diversity": 2,
+              "font_size_variance": 0.0024999999999999823,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.3333333333333333,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            192.36,
+            213.1,
+            214.57
+          ],
+          "text": "•   суммирования  ∑",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 18.45,
+              "flags": 0
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 18.45,
+              "flags": 0
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 8,
+          "order": 8,
+          "classification": {
+            "type": "formula",
+            "method": "heuristic",
+            "heuristic_score": 0.7,
+            "evidence": [
+              "Detected explicit mathematical notation"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                192.36,
+                213.1,
+                214.57
+              ],
+              "width": 110.11999999999999,
+              "height": 22.20999999999998,
+              "bbox_width_ratio": 0.18497614500637344,
+              "bbox_height_ratio": 0.026380179174782782,
+              "area": 2445.7651999999975,
+              "aspect_ratio": 4.958126969833413,
+              "x_center_norm": 0.26547066796955376,
+              "y_center_norm": 0.2416678593335067,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.2284777697461153,
+              "x1_norm": 0.3579587404727405,
+              "y1_norm": 0.2548579489208981,
+              "text": "•   суммирования  ∑",
+              "text_length": 19,
+              "word_count": 3,
+              "char_density": 7.768529865417996,
+              "font_count": 4,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 3,
+              "font_size_variance": 7.8004687499999985,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": true,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.10526315789473684,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            204.39,
+            189.21,
+            208.02,
+            197.03
+          ],
+          "text": "n",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 7.17,
+              "flags": 6
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPS-ItalicMT",
+            "size": 7.17,
+            "flags": 6
+          },
+          "source": "pymupdf_text",
+          "id": 9,
+          "order": 9,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                204.39,
+                189.21,
+                208.02,
+                197.03
+              ],
+              "width": 3.630000000000024,
+              "height": 7.819999999999993,
+              "bbox_width_ratio": 0.006097560900591537,
+              "bbox_height_ratio": 0.009288293613093263,
+              "area": 28.38660000000016,
+              "aspect_ratio": 0.46419437340153796,
+              "x_center_norm": 0.34637673429930294,
+              "y_center_norm": 0.22938046835812947,
+              "x0_norm": 0.34332795384900716,
+              "y0_norm": 0.22473632155158285,
+              "x1_norm": 0.3494255147495987,
+              "y1_norm": 0.2340246151646761,
+              "text": "n",
+              "text_length": 1,
+              "word_count": 1,
+              "char_density": 1.0,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPS-ItalicMT",
+              "primary_font_size": 7.17,
+              "primary_font_flags": 6,
+              "is_bold": false,
+              "is_italic": true,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5975,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.10526315789473684,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            207.42,
+            196.81,
+            255.05,
+            220.97
+          ],
+          "text": "1 ,",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.17,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.17,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 10,
+          "order": 10,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                207.42,
+                196.81,
+                255.05,
+                220.97
+              ],
+              "width": 47.630000000000024,
+              "height": 24.159999999999997,
+              "bbox_width_ratio": 0.0800073899986703,
+              "bbox_height_ratio": 0.02869631377139813,
+              "area": 1150.7408000000005,
+              "aspect_ratio": 1.9714403973509946,
+              "x_center_norm": 0.38842134844305093,
+              "y_center_norm": 0.2481114645574237,
+              "x0_norm": 0.3484176534437158,
+              "y0_norm": 0.23376330767172462,
+              "x1_norm": 0.4284250434423861,
+              "y1_norm": 0.2624596214431228,
+              "text": "1 ,",
+              "text_length": 3,
+              "word_count": 2,
+              "char_density": 2.607016280295266,
+              "font_count": 2,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 7.17,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5975,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.10526315789473684,
+              "font_family_diversity": 1,
+              "font_size_variance": 5.832225,
+              "starts_with_number": true,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.3333333333333333,
+              "special_char_ratio": 0.3333333333333333,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            214.59,
+            197.03,
+            242.07,
+            212.41
+          ],
+          "text": "i i y x",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 7.17,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.31,
+              "flags": 6
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 7.17,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.31,
+              "flags": 6
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 11,
+          "order": 11,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                214.59,
+                197.03,
+                242.07,
+                212.41
+              ],
+              "width": 27.47999999999999,
+              "height": 15.379999999999995,
+              "bbox_width_ratio": 0.046160047809436444,
+              "bbox_height_ratio": 0.01826776927997116,
+              "area": 422.6423999999997,
+              "aspect_ratio": 1.7867360208062417,
+              "x_center_norm": 0.38354161995373454,
+              "y_center_norm": 0.2431584998046617,
+              "x0_norm": 0.36046159604901634,
+              "y0_norm": 0.2340246151646761,
+              "x1_norm": 0.4066216438584528,
+              "y1_norm": 0.25229238444464724,
+              "text": "i i y x",
+              "text_length": 7,
+              "word_count": 4,
+              "char_density": 7.0,
+              "font_count": 2,
+              "primary_font_name": "TimesNewRomanPS-ItalicMT",
+              "primary_font_size": 7.17,
+              "primary_font_flags": 6,
+              "is_bold": false,
+              "is_italic": true,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5975,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.10526315789473684,
+              "font_family_diversity": 1,
+              "font_size_variance": 6.6049000000000015,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            224.92,
+            195.64,
+            231.77,
+            210.46
+          ],
+          "text": "+",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.31,
+              "flags": 0
+            }
+          ],
+          "font": {
+            "name": "SymbolMT",
+            "size": 12.31,
+            "flags": 0
+          },
+          "source": "pymupdf_text",
+          "id": 12,
+          "order": 12,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                224.92,
+                195.64,
+                231.77,
+                210.46
+              ],
+              "width": 6.850000000000023,
+              "height": 14.820000000000022,
+              "bbox_width_ratio": 0.01150641657549639,
+              "bbox_height_ratio": 0.01760262293427653,
+              "area": 101.51700000000048,
+              "aspect_ratio": 0.462213225371121,
+              "x_center_norm": 0.38356681648638163,
+              "y_center_norm": 0.2411749383808937,
+              "x0_norm": 0.37781360819863347,
+              "y0_norm": 0.23237362691375543,
+              "x1_norm": 0.38932002477412986,
+              "y1_norm": 0.24997624984803196,
+              "text": "+",
+              "text_length": 1,
+              "word_count": 1,
+              "char_density": 1.0,
+              "font_count": 1,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.31,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0258333333333334,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.7368421052631579,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 1.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            204.1,
+            212.33,
+            208.09,
+            220.97
+          ],
+          "text": "=",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 7.17,
+              "flags": 0
+            }
+          ],
+          "font": {
+            "name": "SymbolMT",
+            "size": 7.17,
+            "flags": 0
+          },
+          "source": "pymupdf_text",
+          "id": 13,
+          "order": 13,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                204.1,
+                212.33,
+                208.09,
+                220.97
+              ],
+              "width": 3.990000000000009,
+              "height": 8.639999999999986,
+              "bbox_width_ratio": 0.006702277684121248,
+              "bbox_height_ratio": 0.010262257905003291,
+              "area": 34.473600000000026,
+              "aspect_ratio": 0.46180555555555736,
+              "x_center_norm": 0.34619195972655775,
+              "y_center_norm": 0.2573284924906211,
+              "x0_norm": 0.34284082088449713,
+              "y0_norm": 0.2521973635381195,
+              "x1_norm": 0.34954309856861837,
+              "y1_norm": 0.2624596214431228,
+              "text": "=",
+              "text_length": 1,
+              "word_count": 1,
+              "char_density": 1.0,
+              "font_count": 1,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 7.17,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 0.5975,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.10526315789473684,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 1.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            201.74,
+            213.14,
+            203.77,
+            220.97
+          ],
+          "text": "i",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 7.17,
+              "flags": 6
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPS-ItalicMT",
+            "size": 7.17,
+            "flags": 6
+          },
+          "source": "pymupdf_text",
+          "id": 14,
+          "order": 14,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                201.74,
+                213.14,
+                203.77,
+                220.97
+              ],
+              "width": 2.030000000000001,
+              "height": 7.8300000000000125,
+              "bbox_width_ratio": 0.0034099307515704537,
+              "bbox_height_ratio": 0.009300171226409262,
+              "area": 15.894900000000034,
+              "aspect_ratio": 0.25925925925925897,
+              "x_center_norm": 0.3405815317904763,
+              "y_center_norm": 0.25780953582991817,
+              "x0_norm": 0.3388765664146911,
+              "y0_norm": 0.2531594502167135,
+              "x1_norm": 0.3422864971662616,
+              "y1_norm": 0.2624596214431228,
+              "text": "i",
+              "text_length": 1,
+              "word_count": 1,
+              "char_density": 1.0,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPS-ItalicMT",
+              "primary_font_size": 7.17,
+              "primary_font_flags": 6,
+              "is_bold": false,
+              "is_italic": true,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5975,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.10526315789473684,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": false,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            208.59,
+            224.71,
+            212.11,
+            232.45
+          ],
+          "text": "5",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.01,
+              "flags": 4
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPSMT",
+            "size": 7.01,
+            "flags": 4
+          },
+          "source": "pymupdf_text",
+          "id": 15,
+          "order": 15,
+          "classification": {
+            "type": "heading_1",
+            "method": "heuristic",
+            "heuristic_score": 0.6,
+            "evidence": [
+              "Short text appropriate for heading",
+              "Numbered heading pattern (depth 1)"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                208.59,
+                224.71,
+                212.11,
+                232.45
+              ],
+              "width": 3.5200000000000102,
+              "height": 7.739999999999981,
+              "bbox_width_ratio": 0.0059127863278463175,
+              "bbox_height_ratio": 0.009193272706565439,
+              "area": 27.244800000000012,
+              "aspect_ratio": 0.4547803617571084,
+              "x_center_norm": 0.35333937615411065,
+              "y_center_norm": 0.27149848517658054,
+              "x0_norm": 0.35038298299018744,
+              "y0_norm": 0.2669018488232978,
+              "x1_norm": 0.35629576931803375,
+              "y1_norm": 0.27609512152986326,
+              "text": "5",
+              "text_length": 1,
+              "word_count": 1,
+              "char_density": 1.0,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 7.01,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5841666666666666,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.0,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": true,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 1.0,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            230.89,
+            238.83,
+            252.88
+          ],
+          "text": "•   интегрирования  ∫ −",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 18.06,
+              "flags": 0
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.03,
+              "flags": 0
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 18.06,
+              "flags": 0
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.03,
+              "flags": 0
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 16,
+          "order": 16,
+          "classification": {
+            "type": "formula",
+            "method": "heuristic",
+            "heuristic_score": 0.7,
+            "evidence": [
+              "Detected explicit mathematical notation"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                230.89,
+                238.83,
+                252.88
+              ],
+              "width": 135.85000000000002,
+              "height": 21.99000000000001,
+              "bbox_width_ratio": 0.2281965973403182,
+              "bbox_height_ratio": 0.026118871681831343,
+              "area": 2987.341500000002,
+              "aspect_ratio": 6.177808094588448,
+              "x_center_norm": 0.2870808941365261,
+              "y_center_norm": 0.28730164969348665,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.27424221385257097,
+              "x1_norm": 0.40117919280668524,
+              "y1_norm": 0.30036108553440233,
+              "text": "•   интегрирования  ∫ −",
+              "text_length": 23,
+              "word_count": 4,
+              "char_density": 7.699153243778787,
+              "font_count": 5,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 3,
+              "font_size_variance": 5.861375999999997,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": true,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.13043478260869565,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            214.64,
+            233.07,
+            271.85,
+            247.26
+          ],
+          "text": "2 )1 ( dx x ,",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.01,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.03,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.03,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.01,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.03,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.03,
+              "flags": 6
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 17,
+          "order": 17,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                214.64,
+                233.07,
+                271.85,
+                247.26
+              ],
+              "width": 57.210000000000036,
+              "height": 14.189999999999998,
+              "bbox_width_ratio": 0.09609957551593382,
+              "bbox_height_ratio": 0.016854333295370012,
+              "area": 811.8099000000004,
+              "aspect_ratio": 4.0317124735729415,
+              "x_center_norm": 0.40859537224914017,
+              "y_center_norm": 0.28525870020313876,
+              "x0_norm": 0.36054558449117324,
+              "y0_norm": 0.27683153355545376,
+              "x1_norm": 0.4566451600071071,
+              "y1_norm": 0.2936858668508238,
+              "text": "2 )1 ( dx x ,",
+              "text_length": 13,
+              "word_count": 6,
+              "char_density": 13.0,
+              "font_count": 4,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 7.01,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5841666666666666,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.0,
+              "font_family_diversity": 2,
+              "font_size_variance": 4.706418749999999,
+              "starts_with_number": true,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.15384615384615385,
+              "special_char_ratio": 0.23076923076923078,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            208.62,
+            251.45,
+            212.13,
+            259.19
+          ],
+          "text": "2",
+          "fonts": [
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.01,
+              "flags": 4
+            }
+          ],
+          "font": {
+            "name": "TimesNewRomanPSMT",
+            "size": 7.01,
+            "flags": 4
+          },
+          "source": "pymupdf_text",
+          "id": 18,
+          "order": 18,
+          "classification": {
+            "type": "heading_1",
+            "method": "heuristic",
+            "heuristic_score": 0.6,
+            "evidence": [
+              "Short text appropriate for heading",
+              "Numbered heading pattern (depth 1)"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                208.62,
+                251.45,
+                212.13,
+                259.19
+              ],
+              "width": 3.509999999999991,
+              "height": 7.740000000000009,
+              "bbox_width_ratio": 0.005895988639414903,
+              "bbox_height_ratio": 0.009193272706565473,
+              "area": 27.16739999999996,
+              "aspect_ratio": 0.45348837209302156,
+              "x_center_norm": 0.353381370375189,
+              "y_center_norm": 0.3032592231835005,
+              "x0_norm": 0.3504333760554816,
+              "y0_norm": 0.29866258683021774,
+              "x1_norm": 0.3563293646948965,
+              "y1_norm": 0.30785585953678324,
+              "text": "2",
+              "text_length": 1,
+              "word_count": 1,
+              "char_density": 1.0,
+              "font_count": 1,
+              "primary_font_name": "TimesNewRomanPSMT",
+              "primary_font_size": 7.01,
+              "primary_font_flags": 4,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": true,
+              "is_superscript": false,
+              "font_size_ratio": 0.5841666666666666,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": true,
+              "size_percentile": 0.0,
+              "font_family_diversity": 1,
+              "font_size_variance": 0.0,
+              "starts_with_number": true,
+              "starts_with_bullet": false,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 1.0,
+              "special_char_ratio": 0.0,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            261.71,
+            264.53,
+            278.67
+          ],
+          "text": "•   логарифмирования 2 3 log   e   ,",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.25,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.43,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.43,
+              "flags": 6
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.25,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.43,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.43,
+              "flags": 6
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 19,
+          "order": 19,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                261.71,
+                264.53,
+                278.67
+              ],
+              "width": 161.54999999999995,
+              "height": 16.960000000000036,
+              "bbox_width_ratio": 0.27136665660896864,
+              "bbox_height_ratio": 0.020144432183895424,
+              "area": 2739.888000000005,
+              "aspect_ratio": 9.525353773584882,
+              "x_center_norm": 0.3086659237708514,
+              "y_center_norm": 0.32092123418435686,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.31084901809240917,
+              "x1_norm": 0.4443492520753357,
+              "y1_norm": 0.3309934502763046,
+              "text": "•   логарифмирования 2 3 log   e   ,",
+              "text_length": 36,
+              "word_count": 7,
+              "char_density": 13.139223209123852,
+              "font_count": 6,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 4,
+              "font_size_variance": 3.4017138888888887,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.05555555555555555,
+              "special_char_ratio": 0.05555555555555555,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            284.79,
+            256.61,
+            301.37
+          ],
+          "text": "•   корня w q   − 2 3 ,  3 2 2 w r   − ,",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.06,
+              "flags": 6
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.06,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.03,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.27,
+              "flags": 5
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.27,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.46,
+              "flags": 6
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.46,
+              "flags": 0
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.06,
+              "flags": 6
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.06,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.03,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.27,
+              "flags": 5
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 7.27,
+              "flags": 4
+            },
+            {
+              "name": "TimesNewRomanPS-ItalicMT",
+              "size": 12.46,
+              "flags": 6
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.46,
+              "flags": 0
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 20,
+          "order": 20,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                284.79,
+                256.61,
+                301.37
+              ],
+              "width": 153.63,
+              "height": 16.579999999999984,
+              "bbox_width_ratio": 0.2580628873713145,
+              "bbox_height_ratio": 0.01969308287788827,
+              "area": 2547.1853999999976,
+              "aspect_ratio": 9.265983112183362,
+              "x_center_norm": 0.30201403915202435,
+              "y_center_norm": 0.3481090910646261,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.3382625496256819,
+              "x1_norm": 0.43104548283768157,
+              "y1_norm": 0.3579556325035702,
+              "text": "•   корня w q   − 2 3 ,  3 2 2 w r   − ,",
+              "text_length": 40,
+              "word_count": 15,
+              "char_density": 15.703607597625222,
+              "font_count": 10,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 4,
+              "font_size_variance": 5.194789000000002,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.125,
+              "special_char_ratio": 0.125,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            155.81,
+            283.9,
+            162.76,
+            300.45
+          ],
+          "text": null,
+          "font": null,
+          "paths": [
+            {
+              "rect": [
+                155.81,
+                294.38,
+                157.35,
+                295.25
+              ]
+            },
+            {
+              "rect": [
+                157.35,
+                294.64,
+                159.58,
+                300.45
+              ]
+            },
+            {
+              "rect": [
+                159.81,
+                283.9,
+                162.76,
+                300.45
+              ]
+            }
+          ],
+          "source": "pymupdf_drawing",
+          "id": 21,
+          "order": 21,
+          "classification": {
+            "type": "unknown",
+            "method": "fallback",
+            "heuristic_score": 0.0,
+            "evidence": [
+              "No rule matched"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                155.81,
+                283.9,
+                162.76,
+                300.45
+              ],
+              "width": 6.949999999999989,
+              "height": 16.55000000000001,
+              "area": 115.0224999999999,
+              "aspect_ratio": 0.4199395770392739,
+              "x_center_norm": 0.26756198017926075,
+              "y_center_norm": 0.34703416705953016,
+              "_rect_count": 0,
+              "_line_count": 0,
+              "_line_intersections": 0,
+              "_grid_coherence": 0.0
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            205.81,
+            283.95,
+            212.71,
+            297.85
+          ],
+          "text": null,
+          "font": null,
+          "paths": [
+            {
+              "rect": [
+                205.81,
+                292.81,
+                207.34,
+                293.72
+              ]
+            },
+            {
+              "rect": [
+                207.34,
+                293.07,
+                209.54,
+                297.85
+              ]
+            },
+            {
+              "rect": [
+                209.78,
+                283.95,
+                212.71,
+                297.85
+              ]
+            }
+          ],
+          "source": "pymupdf_drawing",
+          "id": 22,
+          "order": 22,
+          "classification": {
+            "type": "unknown",
+            "method": "fallback",
+            "heuristic_score": 0.0,
+            "evidence": [
+              "No rule matched"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                205.81,
+                283.95,
+                212.71,
+                297.85
+              ],
+              "width": 6.900000000000006,
+              "height": 13.900000000000034,
+              "area": 95.91000000000031,
+              "aspect_ratio": 0.4964028776978409,
+              "x_center_norm": 0.35150842811509,
+              "y_center_norm": 0.3455197713617433,
+              "_rect_count": 0,
+              "_line_count": 0,
+              "_line_intersections": 0,
+              "_grid_coherence": 0.0
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            304.91,
+            308.59,
+            319.56
+          ],
+          "text": "•   греческих букв θ φ π μ λ γ β α , , , , , , , ,",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.08,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.08,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.08,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.08,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 23,
+          "order": 23,
+          "classification": {
+            "type": "text",
+            "method": "default",
+            "heuristic_score": 0.5,
+            "evidence": [
+              "Default text block classification"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                304.91,
+                308.59,
+                319.56
+              ],
+              "width": 205.60999999999996,
+              "height": 14.649999999999977,
+              "bbox_width_ratio": 0.34537727183763567,
+              "bbox_height_ratio": 0.017400703507904885,
+              "area": 3012.186499999995,
+              "aspect_ratio": 14.034812286689439,
+              "x_center_norm": 0.3456712313851849,
+              "y_center_norm": 0.3708606593713782,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.36216030761742574,
+              "x1_norm": 0.5183598673040027,
+              "y1_norm": 0.37956101112533064,
+              "text": "•   греческих букв θ φ π μ λ γ β α , , , , , , , ,",
+              "text_length": 50,
+              "word_count": 19,
+              "char_density": 16.599237796198903,
+              "font_count": 5,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 3,
+              "font_size_variance": 0.0015360000000000026,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": false,
+              "has_code_pattern": false,
+              "has_formula_pattern": false,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.18,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        },
+        {
+          "type": "unknown",
+          "bbox": [
+            102.98,
+            323.03,
+            435.46,
+            337.68
+          ],
+          "text": "•   различных символов £, #, @, №, %, ~, /, <, >, ∀ ∈ ∃ → ≠ ≈ , , , , , .",
+          "fonts": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.14,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.14,
+              "flags": 4
+            }
+          ],
+          "font": [
+            {
+              "name": "SymbolMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "ArialMT",
+              "size": 12.0,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.0,
+              "flags": 4
+            },
+            {
+              "name": "SymbolMT",
+              "size": 12.14,
+              "flags": 0
+            },
+            {
+              "name": "TimesNewRomanPSMT",
+              "size": 12.14,
+              "flags": 4
+            }
+          ],
+          "source": "pymupdf_text",
+          "id": 24,
+          "order": 24,
+          "classification": {
+            "type": "formula",
+            "method": "heuristic",
+            "heuristic_score": 0.7,
+            "evidence": [
+              "Detected explicit mathematical notation"
+            ],
+            "linked_elements": [],
+            "features": {
+              "bbox": [
+                102.98,
+                323.03,
+                435.46,
+                337.68
+              ],
+              "width": 332.47999999999996,
+              "height": 14.650000000000034,
+              "bbox_width_ratio": 0.5584895449665732,
+              "bbox_height_ratio": 0.017400703507904954,
+              "area": 4870.83200000001,
+              "aspect_ratio": 22.69488054607503,
+              "x_center_norm": 0.4522273679496536,
+              "y_center_norm": 0.3923828946999268,
+              "x0_norm": 0.17298259546636705,
+              "y0_norm": 0.3836825429459743,
+              "x1_norm": 0.7314721404329403,
+              "y1_norm": 0.40108324645387927,
+              "text": "•   различных символов £, #, @, №, %, ~, /, <, >, ∀ ∈ ∃ → ≠ ≈ , , , , , .",
+              "text_length": 73,
+              "word_count": 24,
+              "char_density": 14.987172622664842,
+              "font_count": 5,
+              "primary_font_name": "SymbolMT",
+              "primary_font_size": 12.0,
+              "primary_font_flags": 0,
+              "is_bold": false,
+              "is_italic": false,
+              "is_monospaced": false,
+              "is_serif": false,
+              "is_superscript": false,
+              "font_size_ratio": 1.0,
+              "is_larger_than_body": false,
+              "is_smaller_than_body": false,
+              "size_percentile": 0.47368421052631576,
+              "font_family_diversity": 3,
+              "font_size_variance": 0.004704000000000038,
+              "starts_with_number": false,
+              "starts_with_bullet": true,
+              "ends_with_colon": false,
+              "ends_with_period": true,
+              "has_code_pattern": false,
+              "has_formula_pattern": true,
+              "is_all_caps": false,
+              "is_title_case": false,
+              "digit_ratio": 0.0,
+              "special_char_ratio": 0.4246575342465753,
+              "looks_like_page_number": false,
+              "looks_like_running_header": false
+            }
+          }
+        }
+      ],
+      "formulas": [
+        {
+          "bbox": [
+            435.65,
+            80.53,
+            499.51,
+            92.25
+          ],
+          "latex": "X_{l},X_{2},...,X_{n}",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            139.6,
+            95.72,
+            199.83,
+            110.2
+          ],
+          "latex": "y^{1},y^{2},...,y^{\\mathrm{n}}",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            443.39,
+            95.77,
+            509.11,
+            111.47
+          ],
+          "latex": "m_{1}^{2},p_{2}^{2},...,q_{m}^{n}",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            159.93,
+            140.11,
+            312.69,
+            183.71
+          ],
+          "latex": "a=\\frac{23-x}{222+y}\\quad\\text{m a n}\\quad b=\\frac{\\frac{1-x}{2+y}+1}{3},",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            197.46,
+            191.35,
+            244.03,
+            219.79
+          ],
+          "latex": "\\sum_{i=1}^{n}x_{i}+y_{i}",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            205.28,
+            225.12,
+            262.07,
+            257.65
+          ],
+          "latex": "\\int\\limits_{2}^{5}(x^{2}-1)d x",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            222.09,
+            262.82,
+            254.66,
+            277.35
+          ],
+          "latex": "\\log_{3}e^{2}",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            154.21,
+            281.97,
+            249.03,
+            299.73
+          ],
+          "latex": "\\sqrt{q_{3}^{2}-w},\\sqrt[3]{r^{2}-w^{2}}",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            202.37,
+            307.26,
+            302.84,
+            319.38
+          ],
+          "latex": "\\alpha,\\beta,\\gamma,\\lambda,\\mu,\\pi,\\varphi,\\theta",
+          "engine": "PP-FormulaNet"
+        },
+        {
+          "bbox": [
+            287.88,
+            325.49,
+            428.31,
+            336.92
+          ],
+          "latex": "\\%,\\sim,/,\\lhd,\\searrow,\\approx,\\neq,\\rightarrow,\\exists,\\in,\\forall",
+          "engine": "PP-FormulaNet"
+        }
+      ]
+    }
+  ]
+}

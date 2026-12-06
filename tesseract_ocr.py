@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from difflib import SequenceMatcher
 from math import isfinite
 from typing import Dict, List, Optional, Tuple
@@ -208,26 +209,39 @@ def _run_tesseract(
     )
     if not environment.get("TESSDATA_PREFIX") and os.path.isdir(local_tessdata):
         environment["TESSDATA_PREFIX"] = local_tessdata
+    elif not environment.get("TESSDATA_PREFIX"):
+        user_tessdata = os.path.join(
+            os.environ.get("LOCALAPPDATA", ""),
+            "Tesseract-OCR",
+            "tessdata",
+        )
+        if os.path.isdir(user_tessdata):
+            environment["TESSDATA_PREFIX"] = user_tessdata
 
-    # TSV сохраняет уверенность и координаты каждого слова, необходимые для фильтрации и восстановления строк.
-    result = subprocess.run(
-        [
-            executable,
-            "stdin",
-            "stdout",
-            "-l",
-            language,
-            "--psm",
-            "6",
-            "-c",
-            "tessedit_create_tsv=1",
-        ],
-        input=image_data,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        env=environment,
-        check=False,
-    )
+    # Reading an image file avoids Leptonica's failing Windows stdin temp-file path.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        image_path = os.path.join(temp_dir, "figure_image")
+        with open(image_path, "wb") as image_file:
+            image_file.write(image_data)
+
+        # TSV сохраняет уверенность и координаты каждого слова, необходимые для фильтрации и восстановления строк.
+        result = subprocess.run(
+            [
+                executable,
+                image_path,
+                "stdout",
+                "-l",
+                language,
+                "--psm",
+                "6",
+                "-c",
+                "tessedit_create_tsv=1",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=environment,
+            check=False,
+        )
     if result.returncode != 0:
         detail = result.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(

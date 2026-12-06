@@ -1,6 +1,7 @@
 import sys
 import os
 import json
+import argparse
 
 # Относительный путь к локальным пакетам
 PACKAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'packages')
@@ -14,6 +15,7 @@ from classifier.pipeline import classify_page
 from classifier.paddle_table_ocr import extract_table_text as extract_raster_table_text
 from classifier.validate import validate_classification, get_classification_summary
 from region_exporter import export_region_images
+from formula_ocr import recognize_page_formulas
 
 from tesseract_ocr import ocr_figure_images
 
@@ -140,8 +142,13 @@ def _export_text_files(classified_results, output_dir="output", doc=None):
     }
     main_text = []
     picture_table_objects = []
+    formula_text = []
 
     for page_index, page in enumerate(classified_results.get("pages", [])):
+        for formula in page.get("formulas", []):
+            formula_text.append(
+                f"[page {page.get('page', page_index + 1)}] {formula['latex']}"
+            )
         elements = page.get("elements", [])
         table_bboxes = [
             element.get("bbox")
@@ -248,6 +255,8 @@ def _export_text_files(classified_results, output_dir="output", doc=None):
         handle.write("\n".join(item[2] for item in main_text))
     with open(os.path.join(output_dir, "pict_и_table.txt"), "w", encoding="utf-8") as handle:
         handle.write("\n\n".join(item[2] for item in picture_table_objects))
+    with open(os.path.join(output_dir, "formulas.txt"), "w", encoding="utf-8") as handle:
+        handle.write("\n".join(formula_text))
 
 
 def _export_cutted_text_files(output_dir="output"):
@@ -297,14 +306,14 @@ def compute_statistics(results):
     
     return stats
 
-def main():
-    processor = PDFProcessor('my_book.pdf')
+def main(input_pdf='my_book.pdf', output_dir='output', recognize_formulas=False):
+    processor = PDFProcessor(input_pdf)
     try:
         results = {"document": processor.get_document_info(), "pages": []}
         
         test_pages = list(range(processor.doc.page_count))
         
-        os.makedirs("output", exist_ok=True)
+        os.makedirs(output_dir, exist_ok=True)
         
         # Первый проход: извлекаем все элементы.
         page_elements_map = {}
@@ -332,6 +341,10 @@ def main():
         for p_idx in test_pages:
             page = processor.get_page(p_idx)
             elements = page_elements_map[p_idx]
+            page_formulas = recognize_page_formulas(page) if recognize_formulas else []
+            if recognize_formulas:
+                page_results_by_index[p_idx]["formulas"] = page_formulas
+                print(f"Page {p_idx+1}: {len(page_formulas)} formulas recognized")
             
             # Классифицируем элементы страницы.
             classified_elements = classify_page(
@@ -351,10 +364,14 @@ def main():
                 "page": p_idx + 1,
                 "width": page.rect.width,
                 "height": page.rect.height,
-                "elements": classified_elements
+                "elements": classified_elements,
+                "formulas": page_formulas,
             })
             # Создаём изображение после классификации, чтобы подписи и цвета отражали результат.
-            Visualizer.draw_elements(page, classified_elements, f"output/page_{p_idx+1}.png")
+            Visualizer.draw_elements(
+                page, classified_elements,
+                os.path.join(output_dir, f"page_{p_idx+1}.png")
+            )
             
             # Проверяем результаты классификации.
             validation = validate_classification(classified_elements)
@@ -368,26 +385,27 @@ def main():
         # Запускаем OCR до экспорта, чтобы распознанный текст попал в итоговый TXT.
         ocr_count = ocr_figure_images(processor.doc, classified_results)
         print(f"\nOCR recognized text in {ocr_count} text-only figures")
-        _export_text_files(classified_results, doc=processor.doc)
-        _export_cutted_text_files()
+        _export_text_files(classified_results, output_dir=output_dir, doc=processor.doc)
+        _export_cutted_text_files(output_dir=output_dir)
 
         # Сохраняем результаты классификации.
-        with open("output/results_classified.json", "w", encoding="utf-8") as f:
+        classified_path = os.path.join(output_dir, "results_classified.json")
+        with open(classified_path, "w", encoding="utf-8") as f:
             json.dump(classified_results, f, ensure_ascii=False, indent=2)
 
         export_region_images(
             processor.doc,
-            "output/results_classified.json",
-            "output",
+            classified_path,
+            output_dir,
         )
         
         # Сохраняем исходный JSON.
-        with open("output/results.json", "w", encoding="utf-8") as f:
+        with open(os.path.join(output_dir, "results.json"), "w", encoding="utf-8") as f:
             json.dump(results, f, ensure_ascii=False, indent=2)
         
         # Сохраняем статистику
         stats = compute_statistics(results)
-        with open("output/statistics.json", "w", encoding="utf-8") as f:
+        with open(os.path.join(output_dir, "statistics.json"), "w", encoding="utf-8") as f:
             json.dump(stats, f, ensure_ascii=False, indent=2)
         
         # Вывод статистики в консоль
@@ -399,7 +417,23 @@ def main():
     finally:
         processor.close()
 
-    print("\nProcessing complete. Files saved in 'output/' directory.")
+    print(f"\nProcessing complete. Files saved in '{output_dir}' directory.")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Extract and classify PDF content.")
+    parser.add_argument("input_pdf", nargs="?", default="my_book.pdf")
+    parser.add_argument("--output-dir")
+    parser.add_argument(
+        "--recognize-formulas",
+        action="store_true",
+        help="Detect formulas and export their LaTeX using PaddleOCR",
+    )
+    args = parser.parse_args()
+    output_dir = args.output_dir
+    if output_dir is None:
+        output_dir = (
+            "output"
+            if args.input_pdf == "my_book.pdf"
+            else os.path.join("output", os.path.splitext(os.path.basename(args.input_pdf))[0])
+        )
+    main(args.input_pdf, output_dir, recognize_formulas=args.recognize_formulas)
