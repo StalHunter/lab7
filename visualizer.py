@@ -1,4 +1,3 @@
-import math
 import os
 import sys
 
@@ -10,6 +9,7 @@ if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
 import cv2
 import fitz
 import numpy as np
+from geometry import bbox_area, bbox_contains, bbox_intersection_area, clip_bbox
 
 # Color map for classification types (BGR format for OpenCV)
 CLASSIFICATION_COLORS = {
@@ -32,29 +32,7 @@ def _get_classification_color(clf_type: str) -> tuple:
 
 
 def _valid_clipped_bbox(element: dict, page_width: float, page_height: float):
-    bbox = element.get("bbox")
-    if not bbox or len(bbox) < 4:
-        return None
-    try:
-        values = [float(value) for value in bbox[:4]]
-    except (TypeError, ValueError):
-        return None
-    if not all(math.isfinite(value) for value in values):
-        return None
-    x0, x1 = sorted((values[0], values[2]))
-    y0, y1 = sorted((values[1], values[3]))
-    x0, x1 = max(0.0, min(page_width, x0)), max(0.0, min(page_width, x1))
-    y0, y1 = max(0.0, min(page_height, y0)), max(0.0, min(page_height, y1))
-    if x1 - x0 <= 0.01 or y1 - y0 <= 0.01:
-        return None
-    return x0, y0, x1, y1
-
-
-def _bbox_inside(inner, outer, tolerance=0.5):
-    return (inner[0] >= outer[0] - tolerance and
-            inner[1] >= outer[1] - tolerance and
-            inner[2] <= outer[2] + tolerance and
-            inner[3] <= outer[3] + tolerance)
+    return clip_bbox(element.get("bbox"), (0.0, 0.0, page_width, page_height))
 
 
 def _is_nested_table_text(element, bbox, table_bboxes):
@@ -63,14 +41,17 @@ def _is_nested_table_text(element, bbox, table_bboxes):
     classification_type = element.get("classification", {}).get("type", "unknown")
     if classification_type in {"table", "table_caption", "figure", "figure_caption"}:
         return False
-    return any(_bbox_inside(bbox, table_bbox) for table_bbox in table_bboxes)
+    return any(
+        bbox_contains(table_bbox, bbox, tolerance=0.5)
+        for table_bbox in table_bboxes
+    )
 
 
 def _is_composite_raster_background(element, bbox, elements, page_width, page_height):
     if element.get("source") != "pymupdf_image":
         return False
 
-    image_area = max(0.0, bbox[2] - bbox[0]) * max(0.0, bbox[3] - bbox[1])
+    image_area = bbox_area(bbox)
     page_area = page_width * page_height
     if image_area < page_area * 0.1:
         return False
@@ -81,14 +62,14 @@ def _is_composite_raster_background(element, bbox, elements, page_width, page_he
         other_bbox = _valid_clipped_bbox(other, page_width, page_height)
         if other_bbox is None or other is element:
             continue
-        if other.get("source") == "pymupdf_image" and _bbox_inside(other_bbox, bbox):
+        if (
+            other.get("source") == "pymupdf_image"
+            and bbox_contains(bbox, other_bbox, tolerance=0.5)
+        ):
             if other_bbox != bbox:
                 has_nested_image = True
         elif other.get("source") == "pymupdf_text":
-            intersection = (
-                max(0.0, min(bbox[2], other_bbox[2]) - max(bbox[0], other_bbox[0])) *
-                max(0.0, min(bbox[3], other_bbox[3]) - max(bbox[1], other_bbox[1]))
-            )
+            intersection = bbox_intersection_area(bbox, other_bbox)
             if intersection:
                 text_intersections.append(intersection)
 

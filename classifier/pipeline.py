@@ -2,7 +2,6 @@
 
 from typing import Dict, List, Any, Optional
 import copy
-import math
 import sys
 import os
 
@@ -14,6 +13,7 @@ if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
 from .profile import build_document_profile, DocumentProfile
 from .features import extract_all_features
 from .rules import apply_classification_rules, ClassificationResult
+from geometry import bbox_area, bbox_intersection_area, clip_bbox
 
 
 def _stable_id_key(value: Any) -> tuple:
@@ -29,21 +29,10 @@ def _stable_id_key(value: Any) -> tuple:
 
 def _normalize_page_bbox(bbox: Any, page_width: float, page_height: float) -> Optional[List[float]]:
     """Normalize, clip, and validate a page-local bbox."""
-    if not bbox or len(bbox) < 4:
+    bbox = clip_bbox(bbox, (0.0, 0.0, page_width, page_height))
+    if bbox is None:
         return None
-    try:
-        values = [float(value) for value in bbox[:4]]
-    except (TypeError, ValueError):
-        return None
-    if not all(math.isfinite(value) for value in values):
-        return None
-    x0, x1 = sorted((values[0], values[2]))
-    y0, y1 = sorted((values[1], values[3]))
-    x0, x1 = max(0.0, min(page_width, x0)), max(0.0, min(page_width, x1))
-    y0, y1 = max(0.0, min(page_height, y0)), max(0.0, min(page_height, y1))
-    if x1 - x0 <= 0.01 or y1 - y0 <= 0.01:
-        return None
-    return [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
+    return [round(value, 2) for value in bbox]
 
 
 def _detect_table_regions(page, page_width: float, page_height: float) -> List[Dict[str, Any]]:
@@ -68,17 +57,9 @@ def _detect_table_regions(page, page_width: float, page_height: float) -> List[D
             "bbox": bbox,
             "rows": table.row_count,
             "cols": table.col_count,
-            "area": round((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]), 2),
+            "area": round(bbox_area(bbox), 2),
         })
     return regions
-
-
-def _bbox_intersection_area(first: List[float], second: List[float]) -> float:
-    x0 = max(first[0], second[0])
-    y0 = max(first[1], second[1])
-    x1 = min(first[2], second[2])
-    y1 = min(first[3], second[3])
-    return max(0.0, x1 - x0) * max(0.0, y1 - y0)
 
 
 def _assign_table_regions(elements: List[Dict[str, Any]], table_regions: List[Dict[str, Any]]) -> None:
@@ -90,7 +71,7 @@ def _assign_table_regions(elements: List[Dict[str, Any]], table_regions: List[Di
     for region in table_regions:
         candidates = []
         for element in elements:
-            area = _bbox_intersection_area(element.get("bbox", [0, 0, 0, 0]), region["bbox"])
+            area = bbox_intersection_area(element.get("bbox", [0, 0, 0, 0]), region["bbox"])
             if area > 0:
                 priority = 0 if element.get("source") == "pymupdf_drawing" else 1
                 candidates.append((priority, -area, element))
@@ -120,8 +101,8 @@ def _canonical_table_bbox(element: Dict[str, Any]) -> Optional[List[float]]:
     return max(
         bboxes,
         key=lambda bbox: (
-            _bbox_intersection_area(source_bbox, bbox),
-            (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]),
+            bbox_intersection_area(source_bbox, bbox),
+            bbox_area(bbox),
             tuple(-value for value in bbox),
         ),
     )
@@ -316,7 +297,7 @@ def _mark_raster_table_candidates(elements: List[Dict[str, Any]],
         elif (caption is not None or table_reference is not None) and analysis.get("strong_grid_evidence"):
             # A nearby vector table is a conflict, not evidence for the image.
             image_bbox = bbox(image)
-            conflict = any(_bbox_intersection_area(image_bbox, region.get("bbox", region) if isinstance(region, dict) else region) > 0
+            conflict = any(bbox_intersection_area(image_bbox, region.get("bbox", region) if isinstance(region, dict) else region) > 0
                            for region in vector_regions)
             if conflict:
                 candidate["status"] = "ambiguous_image"

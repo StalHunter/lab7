@@ -13,6 +13,7 @@ if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
     sys.path.insert(0, PACKAGES_DIR)
 
 import fitz
+from geometry import bbox_contains
 
 
 TEXT_REGION_TYPES = {"text", "heading_1", "running_header", "page_number"}
@@ -35,15 +36,6 @@ def _validated_bbox(bbox, page_width: float, page_height: float) -> Optional[Tup
     if x1 <= x0 or y1 <= y0:
         return None
     return x0, y0, x1, y1
-
-
-def _contains_bbox(outer: Tuple[float, ...], inner: Tuple[float, ...]) -> bool:
-    return (
-        inner[0] >= outer[0]
-        and inner[1] >= outer[1]
-        and inner[2] <= outer[2]
-        and inner[3] <= outer[3]
-    )
 
 
 def _safe_element_id(element_id) -> str:
@@ -113,7 +105,10 @@ def export_region_images(pdf, classified_results_path: str, output_dir: str = "o
             bbox = _validated_bbox(element.get("bbox"), page.rect.width, page.rect.height)
             if bbox is None:
                 continue
-            if count_key == "text" and any(_contains_bbox(table_bbox, bbox) for table_bbox in table_bboxes):
+            if count_key == "text" and any(
+                bbox_contains(table_bbox, bbox)
+                for table_bbox in table_bboxes
+            ):
                 continue
 
             element_id = _safe_element_id(element.get("id", "unknown"))

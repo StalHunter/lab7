@@ -14,6 +14,8 @@ from difflib import SequenceMatcher
 from math import isfinite
 from typing import Dict, List, Optional, Tuple
 
+from geometry import bbox_area, bbox_intersection_area
+
 PACKAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "packages")
 if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
     sys.path.insert(0, PACKAGES_DIR)
@@ -86,14 +88,12 @@ def _text_bbox_overlap_ratio(
         return 0.0
     if not all(isfinite(value) for value in (x0, y0, x1, y1)):
         return 0.0
-    area = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    text_bbox = (x0, y0, x1, y1)
+    area = bbox_area(text_bbox)
     if area == 0:
         return 0.0
     # Делим пересечение на площадь текстового блока, а не изображения.
-    intersection = (
-        max(0.0, min(image_bbox[2], x1) - max(image_bbox[0], x0))
-        * max(0.0, min(image_bbox[3], y1) - max(image_bbox[1], y0))
-    )
+    intersection = bbox_intersection_area(text_bbox, image_bbox)
     return intersection / area
 
 

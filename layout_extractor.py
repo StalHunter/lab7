@@ -10,6 +10,7 @@ if os.path.exists(PACKAGES_DIR) and PACKAGES_DIR not in sys.path:
     sys.path.insert(0, PACKAGES_DIR)
 
 import fitz
+from geometry import clip_bbox
 
 try:
     from classifier.raster_tables import analyze_image_bytes
@@ -50,23 +51,14 @@ class LayoutExtractor:
     @staticmethod
     def _normalize_bbox(bbox, page_rect, min_size=0.01):
         """Clip a bbox to the page and reject invalid or degenerate geometry."""
-        if not bbox or len(bbox) < 4:
+        bbox = clip_bbox(
+            bbox,
+            (float(page_rect.x0), float(page_rect.y0), float(page_rect.x1), float(page_rect.y1)),
+            min_size=min_size,
+        )
+        if bbox is None:
             return None
-        try:
-            coords = [float(value) for value in bbox[:4]]
-        except (TypeError, ValueError):
-            return None
-        if not all(math.isfinite(value) for value in coords):
-            return None
-        x0, x1 = sorted((coords[0], coords[2]))
-        y0, y1 = sorted((coords[1], coords[3]))
-        x0 = max(float(page_rect.x0), min(float(page_rect.x1), x0))
-        x1 = max(float(page_rect.x0), min(float(page_rect.x1), x1))
-        y0 = max(float(page_rect.y0), min(float(page_rect.y1), y0))
-        y1 = max(float(page_rect.y0), min(float(page_rect.y1), y1))
-        if x1 - x0 <= min_size or y1 - y0 <= min_size:
-            return None
-        return [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
+        return [round(value, 2) for value in bbox]
     _FIGURE_CAPTION_RE = re.compile(r"^(?:figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+", re.IGNORECASE)
 
     @classmethod

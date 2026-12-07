@@ -1,6 +1,6 @@
 """Validation and quality checks for classification"""
 
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 import sys
 import os
 
@@ -49,21 +49,6 @@ def validate_classification(elements: List[Dict[str, Any]]) -> Dict[str, Any]:
     
     avg_score = score_sum / total
     
-    # Check for expected types
-    has_text = type_counts.get("text", 0) > 0
-    has_page_number = type_counts.get("page_number", 0) > 0
-    
-    # Coherence checks
-    # Page numbers should be at top/bottom
-    for el in elements:
-        clf = el.get("classification", {})
-        if clf.get("type") == "page_number":
-            bbox = el.get("bbox", [0, 0, 0, 0])
-            y0, y1 = bbox[1], bbox[3]
-            # This would need page_height to validate properly
-            # Just flag for manual review
-            pass
-    
     metrics = {
         "total_elements": total,
         "type_distribution": type_counts,
@@ -76,45 +61,6 @@ def validate_classification(elements: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {
         "valid": len(issues) == 0,
         "metrics": metrics,
-        "issues": issues
-    }
-
-
-def validate_classification_across_pages(all_classified: Dict[int, List[Dict[str, Any]]]) -> Dict[str, Any]:
-    """Validate classification consistency across pages."""
-    issues = []
-    
-    # Check page_number consistency
-    page_numbers_by_position = {}
-    for page_idx, elements in all_classified.items():
-        for el in elements:
-            clf = el.get("classification", {})
-            if clf.get("type") == "page_number":
-                text = el.get("text", "").strip()
-                bbox = el.get("bbox", [0, 0, 0, 0])
-                x0, y0 = bbox[0], bbox[1]
-                pos_key = f"x:{round(x0)}_y:{round(y0)}"
-                if pos_key not in page_numbers_by_position:
-                    page_numbers_by_position[pos_key] = []
-                page_numbers_by_position[pos_key].append(text)
-    
-    # Check for running header consistency
-    running_headers = {}
-    for page_idx, elements in all_classified.items():
-        for el in elements:
-            clf = el.get("classification", {})
-            if clf.get("type") == "running_header":
-                text = el.get("text", "").strip()
-                if text not in running_headers:
-                    running_headers[text] = []
-                running_headers[text].append(page_idx)
-    
-    # Headers that appear on many pages are likely true running headers
-    consistent_headers = {t: pages for t, pages in running_headers.items() if len(pages) > 2}
-    
-    return {
-        "page_number_positions": page_numbers_by_position,
-        "consistent_running_headers": consistent_headers,
         "issues": issues
     }
 
