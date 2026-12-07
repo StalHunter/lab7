@@ -8,27 +8,13 @@ import json
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
+from .paddle_cache import configure_paddle_cache
+
 
 _OCR_ENGINE = None
 _WIRED_TABLE_RECOGNITION_MODEL = "SLANeXt_wired"
 _WIRELESS_TABLE_RECOGNITION_MODEL = "SLANeXt_wireless"
 _TEXT_RECOGNITION_MODEL = "eslav_PP-OCRv5_mobile_rec"
-
-
-def _configure_model_cache() -> None:
-    # В Windows размещает кэш моделей в каталоге без символов Unicode,
-    # если домашний каталог пользователя содержит такие символы.
-    if os.name != "nt" or os.environ.get("PADDLE_PDX_CACHE_HOME"):
-        return
-
-    user_home = os.path.expanduser("~")
-    public_dir = os.environ.get("PUBLIC", r"C:\Users\Public")
-    if not user_home.isascii() and public_dir.isascii():
-        # Среда выполнения Paddle не открывает модели по путям Windows
-        # с символами Unicode, поэтому используется путь только из ASCII.
-        os.environ["PADDLE_PDX_CACHE_HOME"] = os.path.join(
-            public_dir, "PaddleXCache"
-        )
 
 
 # Разбирает HTML-разметку таблицы, сохраняя ячейки и объединения строк/столбцов.
@@ -144,23 +130,30 @@ def _get_ocr_engine():
     # Создаёт OCR-конвейер только при первом запросе и далее повторно использует его.
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
-        _configure_model_cache()
         try:
-            from paddleocr import TableRecognitionPipelineV2
+            original_userprofile = os.environ.get("USERPROFILE")
+            try:
+                configure_paddle_cache()
+                from paddleocr import TableRecognitionPipelineV2
+
+                _OCR_ENGINE = TableRecognitionPipelineV2(
+                    text_recognition_model_name=_TEXT_RECOGNITION_MODEL,
+                    wired_table_structure_recognition_model_name=_WIRED_TABLE_RECOGNITION_MODEL,
+                    wireless_table_structure_recognition_model_name=_WIRELESS_TABLE_RECOGNITION_MODEL,
+                    use_doc_orientation_classify=False,
+                    use_doc_unwarping=False,
+                    use_layout_detection=False,
+                )
+            finally:
+                if original_userprofile is None:
+                    os.environ.pop("USERPROFILE", None)
+                else:
+                    os.environ["USERPROFILE"] = original_userprofile
         except ImportError as exc:
             raise RuntimeError(
                 "PaddleOCR is required for raster table extraction. "
                 "Install dependencies from requirements.txt."
             ) from exc
-
-        _OCR_ENGINE = TableRecognitionPipelineV2(
-            text_recognition_model_name=_TEXT_RECOGNITION_MODEL,
-            wired_table_structure_recognition_model_name=_WIRED_TABLE_RECOGNITION_MODEL,
-            wireless_table_structure_recognition_model_name=_WIRELESS_TABLE_RECOGNITION_MODEL,
-            use_doc_orientation_classify=False,
-            use_doc_unwarping=False,
-            use_layout_detection=False,
-        )
     return _OCR_ENGINE
 
 

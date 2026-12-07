@@ -24,6 +24,28 @@ _MAX_IMAGE_DATA_CACHE_ENTRIES = 128
 
 class LayoutExtractor:
     _TABLE_CAPTION_RE = re.compile(r"^(?:table|таблица|tab\.)\s*\d+|^(?:продолжение таблицы|continuation of table)\s*\d*", re.IGNORECASE)
+    _SYMBOL_GLYPHS = {
+        0xF022: "∀",
+        0xF024: "∃",
+        0xF02B: "+",
+        0xF02D: "−",
+        0xF03D: "=",
+        0xF061: "α",
+        0xF062: "β",
+        0xF067: "γ",
+        0xF06A: "φ",
+        0xF06C: "λ",
+        0xF06D: "μ",
+        0xF070: "π",
+        0xF071: "θ",
+        0xF0AE: "→",
+        0xF0B7: "•",
+        0xF0B9: "≠",
+        0xF0BB: "≈",
+        0xF0CE: "∈",
+        0xF0E5: "∑",
+        0xF0F2: "∫",
+    }
 
     @staticmethod
     def _normalize_bbox(bbox, page_rect, min_size=0.01):
@@ -47,9 +69,16 @@ class LayoutExtractor:
         return [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)]
     _FIGURE_CAPTION_RE = re.compile(r"^(?:figure|рисунок|fig\.|рис\.|image|img\.)\s*\d+", re.IGNORECASE)
 
-    @staticmethod
-    def _line_text(line):
-        return " ".join(span.get("text", "") for span in line.get("spans", [])).strip()
+    @classmethod
+    def _line_text(cls, line):
+        text_parts = []
+        for span in line.get("spans", []):
+            text = span.get("text", "")
+            font_name = str(span.get("font", "")).lower()
+            if any(marker in font_name for marker in ("symbol", "math", "cmsy", "cmmi", "stix")):
+                text = "".join(cls._SYMBOL_GLYPHS.get(ord(char), char) for char in text)
+            text_parts.append(text)
+        return " ".join(text_parts).strip()
 
     @staticmethod
     def _union_line_bbox(lines):
