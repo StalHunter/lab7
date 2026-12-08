@@ -1,9 +1,11 @@
 """Подготовка текстовых результатов распознавания и их экспорт в файлы."""
 
 import os
+import re
 
 from classifier.paddle_table_ocr import extract_table_text as extract_raster_table_text
 from geometry import bbox_area, bbox_intersection_area
+from table_extractor import expand_table_bbox, extract_table_rows, rows_to_text
 
 
 # Вычисляет долю пересечения первой области со второй.
@@ -18,64 +20,87 @@ def _bbox_intersection_ratio(first, second):
     return intersection / area if area > 0 else 0.0
 
 
-# Преобразует ячейки таблицы в текст с табуляцией между столбцами.
-def _format_table_text(table):
-    rows = table.extract()
-    if not rows:
-        return ""
-
-    formatted_rows = []
-    has_content = False
-    for row in rows:
-        cells = []
-        for cell in row:
-            cell_text = "" if cell is None else str(cell)
-            cell_text = " ".join(cell_text.replace("\t", " ").split())
-            has_content = has_content or bool(cell_text)
-            cells.append(cell_text)
-        formatted_rows.append("\t".join(cells))
-
-    return "\n".join(formatted_rows) if has_content else ""
+# Тип классификации элемента (раньше выражение повторялось в нескольких местах).
+def _type(element):
+    return element.get("classification", {}).get("type")
 
 
-# Возвращает области таблиц из классификации или границы самого элемента.
-def _table_region_bboxes(element):
-    regions = element.get("_table_regions", []) or []
-    bboxes = [
-        region.get("bbox")
-        for region in regions
-        if isinstance(region, dict) and region.get("bbox")
-    ]
-    return bboxes or ([element.get("bbox")] if element.get("bbox") else [])
+# Растровая таблица, для которой нужно OCR (условие раньше проверялось дважды).
+def _is_probable_raster_table(element):
+    return (
+        element.get("source") == "pymupdf_image"
+        and element.get("_raster_table_candidate", {}).get("status") == "probable_raster_table"
+    )
 
 
-# Находит в PDF векторные таблицы и сопоставляет их с элементами классификации.
+# Подпись, состоящая только из метки ("Таблица 1", "Рис. 7.", "Продолжение таблицы 3"):
+# название при вёрстке часто оказывается отдельным текстовым блоком рядом.
+_LABEL_ONLY = re.compile(
+    r"^(?:Продолжение\s+таблицы|Таблица|Рисунок|Рис\.)\s*\d+\s*[.,]?\s*[–—-]?$",
+    re.IGNORECASE,
+)
+
+
+# Ищет короткий текстовый блок с названием рядом с подписью (не внутри таблицы).
+def _find_caption_fragment(caption, elements, consumed_ids, table_bboxes):
+    cap_bbox = caption.get("bbox")
+    best = None
+    for element in elements:
+        text = element.get("text")
+        if (element is caption or element.get("id") in consumed_ids
+                or _type(element) != "text"
+                or not isinstance(text, str) or not text.strip()):
+            continue
+        text = text.strip()
+        # название - короткая строка без точки в конце (иначе это предложение основного текста)
+        if len(text) > 100 or len(text.split()) > 12 or text.endswith("."):
+            continue
+        bbox = element.get("bbox")
+        if any(_bbox_intersection_ratio(bbox, table_bbox) >= 0.5 for table_bbox in table_bboxes):
+            continue  # строка самой таблицы, а не название
+        overlap = min(cap_bbox[3], bbox[3]) - max(cap_bbox[1], bbox[1])
+        min_height = max(1.0, min(cap_bbox[3] - cap_bbox[1], bbox[3] - bbox[1]))
+        gap = max(bbox[1] - cap_bbox[3], cap_bbox[1] - bbox[3], 0)
+        if overlap < 0.4 * min_height and gap > 14:
+            continue
+        distance = abs((bbox[1] + bbox[3]) / 2 - (cap_bbox[1] + cap_bbox[3]) / 2)
+        if best is None or distance < best[0]:
+            best = (distance, element)
+    return best[1] if best else None
+
+
+# Текст подписи; если в ней только метка - добавляет название из соседнего блока.
+def _caption_text(caption, elements, consumed_ids, table_bboxes):
+    text = " ".join(str(caption.get("text") or "").split())
+    if text and _LABEL_ONLY.match(text):
+        fragment = _find_caption_fragment(caption, elements, consumed_ids, table_bboxes)
+        if fragment is not None:
+            consumed_ids.add(fragment.get("id"))
+            text = f"{text} {' '.join(fragment['text'].split())}"
+    return text
+
+
+# Извлекает векторные таблицы по линиям сетки (с учётом объединённых ячеек).
+# Возвращает тексты таблиц и их полные рамки. Таблица, разрезанная на несколько
+# элементов классификации, извлекается один раз.
 def _extract_classified_tables(page, table_elements):
-    detected_tables = page.find_tables().tables
     extracted = {}
-    used_table_indexes = set()
+    full_bboxes = {}
+    seen_bboxes = []
 
     for element in table_elements:
-        candidates = []
-        for table_index, table in enumerate(detected_tables):
-            if table_index in used_table_indexes:
-                continue
-            overlap = max(
-                (
-                    _bbox_intersection_ratio(table.bbox, region_bbox)
-                    for region_bbox in _table_region_bboxes(element)
-                ),
-                default=0.0,
-            )
-            if overlap >= 0.5:
-                candidates.append((overlap, table_index, table))
+        if not element.get("bbox"):
+            continue
+        full_bbox = expand_table_bbox(page, element["bbox"])
+        full_bboxes[element.get("id")] = full_bbox
+        if any(_bbox_intersection_ratio(full_bbox, seen) >= 0.9 for seen in seen_bboxes):
+            continue
+        seen_bboxes.append(full_bbox)
+        rows = extract_table_rows(page, full_bbox)
+        if rows:
+            extracted[element.get("id")] = rows_to_text(rows)
 
-        if candidates:
-            _, table_index, table = max(candidates, key=lambda item: (item[0], -item[1]))
-            used_table_indexes.add(table_index)
-            extracted[element.get("id")] = _format_table_text(table)
-
-    return extracted
+    return extracted, full_bboxes
 
 
 # Распознаёт вероятные растровые таблицы и повторно использует OCR по xref.
@@ -84,13 +109,6 @@ def _extract_raster_tables(doc, table_elements):
     text_by_xref = {}
 
     for element in table_elements:
-        candidate = element.get("_raster_table_candidate", {})
-        if (
-            element.get("source") != "pymupdf_image"
-            or candidate.get("status") != "probable_raster_table"
-        ):
-            continue
-
         xref = element.get("xref")
         if xref not in text_by_xref:
             image_data = doc.extract_image(xref)
@@ -115,39 +133,40 @@ def export_text_files(classified_results, output_dir="output", doc=None):
 
     for page_index, page in enumerate(classified_results.get("pages", [])):
         elements = page.get("elements", [])
-        table_bboxes = [
-            element.get("bbox")
-            for element in elements
-            if element.get("classification", {}).get("type") == "table"
-            and element.get("bbox")
-        ]
         ordered_elements = sorted(
             elements,
             key=lambda element: element.get("order", 0),
         )
-        table_elements = [
-            element for element in ordered_elements
-            if element.get("classification", {}).get("type") == "table"
-        ]
+        table_elements = [element for element in ordered_elements if _type(element) == "table"]
         vector_table_elements = [
             element for element in table_elements
             if element.get("source") != "pymupdf_image"
         ]
-        table_text_by_id = (
+        raster_table_elements = [
+            element for element in table_elements if _is_probable_raster_table(element)
+        ]
+        table_text_by_id, table_bbox_by_id = (
             _extract_classified_tables(doc[page_index], vector_table_elements)
             if doc is not None and vector_table_elements
-            else {}
+            else ({}, {})
         )
-        raster_table_elements = [
-            element for element in table_elements
-            if element.get("source") == "pymupdf_image"
-            and element.get("_raster_table_candidate", {}).get("status")
-            == "probable_raster_table"
-        ]
         if raster_table_elements and doc is None:
             raise ValueError("A PDF document is required to extract raster table images")
         if raster_table_elements:
             table_text_by_id.update(_extract_raster_tables(doc, raster_table_elements))
+        # Полные рамки таблиц: по ним исключается текст таблиц из основного текста.
+        table_bboxes = [
+            table_bbox_by_id.get(element.get("id"), element.get("bbox"))
+            for element in table_elements
+            if element.get("bbox")
+        ]
+        # Тексты подписей (с названием из соседнего блока) собираются один раз.
+        consumed_ids = set()
+        caption_text_by_id = {
+            element.get("id"): _caption_text(element, ordered_elements, consumed_ids, table_bboxes)
+            for element in ordered_elements
+            if _type(element) in {"table_caption", "figure_caption"}
+        }
         table_elements_by_id = {
             element.get("id"): element for element in table_elements
         }
@@ -155,10 +174,9 @@ def export_text_files(classified_results, output_dir="output", doc=None):
         linked_caption_ids = set()
 
         for element in ordered_elements:
-            classification = element.get("classification", {})
-            if classification.get("type") != "table_caption":
+            if _type(element) != "table_caption":
                 continue
-            for target_id in classification.get("linked_elements", []):
+            for target_id in element.get("classification", {}).get("linked_elements", []):
                 if target_id in table_elements_by_id:
                     linked_captions.setdefault(target_id, []).append(element)
                     linked_caption_ids.add(element.get("id"))
@@ -168,9 +186,9 @@ def export_text_files(classified_results, output_dir="output", doc=None):
             table_text = table_text_by_id.get(table_id, "")
             captions = linked_captions.get(table_id, [])
             object_parts = [
-                caption.get("text", "").strip()
+                caption_text_by_id[caption.get("id")]
                 for caption in captions
-                if isinstance(caption.get("text"), str) and caption.get("text").strip()
+                if caption_text_by_id.get(caption.get("id"))
             ]
             if table_text:
                 object_parts.append(table_text)
@@ -185,18 +203,19 @@ def export_text_files(classified_results, output_dir="output", doc=None):
 
         for element in ordered_elements:
             text = element.get("text")
-            classification_type = element.get("classification", {}).get("type")
+            classification_type = _type(element)
             in_table = any(
                 _bbox_intersection_ratio(element.get("bbox"), table_bbox) >= 0.5
                 for table_bbox in table_bboxes
             )
-            if isinstance(text, str) and text.strip():
+            if isinstance(text, str) and text.strip() and element.get("id") not in consumed_ids:
                 if classification_type == "figure_caption" or (
                     classification_type == "table_caption"
                     and element.get("id") not in linked_caption_ids
                 ):
                     picture_table_objects.append(
-                        (page.get("page", page_index + 1), element.get("order", 0), text.strip())
+                        (page.get("page", page_index + 1), element.get("order", 0),
+                         caption_text_by_id[element.get("id")])
                     )
                 if classification_type not in excluded_main_types and not in_table:
                     main_text.append((page.get("page", 0), element.get("order", 0), text))
